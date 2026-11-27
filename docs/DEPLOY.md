@@ -163,6 +163,7 @@ Trong `nano`, điền:
 
 - `RESTIC_REPOSITORY=s3:https://ACCOUNT_ID.r2.cloudflarestorage.com/postinone-backup/postinone`
 - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`: key vừa tạo.
+- `AWS_DEFAULT_REGION=auto` (R2 ký request cho vùng `auto`).
 
 Chép `RESTIC_PASSWORD` sang trình quản lý mật khẩu. Sau đó:
 
