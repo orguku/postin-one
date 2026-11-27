@@ -12,7 +12,7 @@ Giấy phép **AGPL-3.0** (xem `LICENSE`). Dự án dựa trên [Postiz](https:/
 | Xác minh email, quên mật khẩu, email báo bài lỗi (SMTP) | Có, **chưa thử với nhà cung cấp email thật** |
 | Chống lạm dụng: giới hạn đăng ký và đăng nhập, xoá tài khoản chưa xác minh sau 48 giờ, dừng upload khi đĩa gần đầy | Có |
 | Media MP4, giới hạn 250 MB, hạn mức 2 GB, tự xoá sau 7 ngày | Có, lưu trên ổ đĩa |
-| TikTok: kết nối, đăng thẳng, gửi vào inbox, hẹn giờ | Có, **chưa thử với TikTok thật** |
+| TikTok: kết nối, đăng thẳng, gửi vào inbox, hẹn giờ | Có. Đã thử trên Sandbox thật: kết nối, đăng thẳng riêng tư. Inbox và hẹn giờ chưa kiểm chứng xong |
 | Frontend React: đăng nhập, soạn bài TikTok, calendar, video, kênh, tài khoản | Có, tiếng Việt và tiếng Anh |
 | Website công khai, Privacy, Terms | Có, **bản nháp cần đọc lại** |
 | Đăng ảnh, R2 | Chưa |
