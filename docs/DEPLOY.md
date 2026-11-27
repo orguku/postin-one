@@ -127,7 +127,11 @@ nano .env
 Trong `nano`, điền:
 
 - `REPO_URL`: URL repo public, không có `/` ở cuối.
-- `SMTP_URL=smtps://resend:API_KEY_RESEND@smtp.resend.com:465`.
+- `SMTP_URL=smtps://resend:API_KEY_RESEND@smtp.resend.com:465`. Hoặc không mở `nano`, nhập key qua dấu nhắc ẩn từ máy của bạn:
+
+  ```bash
+  ssh -t ubuntu@IP_VPS 'read -rsp "Resend API key: " k; echo; sudo sed -i "s|^SMTP_URL=.*|SMTP_URL=smtps://resend:${k}@smtp.resend.com:465|" /opt/postin-one/deploy/.env && echo saved'
+  ```
 - Key các nền tảng: để trống, điền sau khi có app (mục 7).
 
 Sau đó chép `ENCRYPTION_KEY` sang trình quản lý mật khẩu và chạy:
