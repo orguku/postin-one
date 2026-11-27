@@ -1,0 +1,69 @@
+# Bàn giao
+
+Cập nhật 27/11/2026 (phiên deploy). Nhánh `main`. **Chưa có remote, chưa push, chưa deploy.** Domain: `postin.one` (Namecheap, hết hạn 27/11/2027). DNS đã chuyển sang Cloudflare (tài khoản sẵn có của chủ dự án, gói Free), nameserver `melissa.ns.cloudflare.com`, `tim.ns.cloudflare.com`, đổi ở Namecheap 27/11/2026. Bản ghi: A `@` và A `www` → `15.235.255.46`, **DNS only**. Chuyển tiếp email của Namecheap đã ngừng; chưa bật Email Routing.
+
+## Đã xong
+
+- Backend Go: tài khoản, xác minh email, quên mật khẩu, email báo bài lỗi (SMTP), giới hạn chống lạm dụng, media MP4 (250 MB, 2 GB mỗi người, tự xoá sau 7 ngày), hàng đợi đăng bài chống đăng trùng.
+- Nền tảng: TikTok, Facebook Page, YouTube.
+- Web React: dòng thời gian, tuần, tháng; soạn một video cho nhiều kênh; thư viện video; kênh; tài khoản; trang giới thiệu, Privacy, Terms; tiếng Anh và tiếng Việt.
+- Giao diện: phong cách "ấm và tối giản" chủ dự án đã chọn.
+- Gói deploy: `Dockerfile`, `deploy/` (Compose, Caddy HTTPS, PostgreSQL 17, sao lưu và khôi phục bằng restic, giữ 14 ngày). Privacy đã thêm đoạn sao lưu. Hướng dẫn: `docs/DEPLOY.md`, TikTok: `docs/TIKTOK.md`. Đã thử trên máy local: build, chạy, sao lưu vào kho local, xoá dữ liệu rồi khôi phục được database và video.
+
+`make test` đạt ở commit trên.
+
+## Chưa kiểm chứng
+
+- **Chưa thử với bất kỳ nền tảng thật nào**, và chưa thử với nhà cung cấp email thật. Mọi thử nghiệm dùng server giả.
+- Chưa thử chạy theo README trên máy sạch.
+- Gói deploy chưa chạy trên VPS thật, chưa thử Let's Encrypt, Cloudflare, Resend, R2.
+- Các giả định cần thử trên nền tảng thật nằm trong README, mục "Facebook và YouTube" và "Hạn chế đã biết". Rủi ro lớn nhất: luồng upload theo phần của Facebook Page.
+
+## Chưa làm
+
+- Cảnh báo tự động khi sao lưu lỗi (hiện phải xem log hằng tuần).
+- Nhận diện thương hiệu YouTube ở nơi hiện kênh.
+- Đăng ảnh, R2, CAPTCHA, thông báo lỗi server bằng tiếng Việt.
+- Lệnh gửi thư thử (đã đề xuất, chưa làm).
+
+`YEU-CAU.md` mục 3 còn ghi River và R2. Thực tế dùng bảng `posts` làm hàng đợi và lưu file trên ổ đĩa, xem `docs/THIET-KE.md`.
+
+## Quyết định của chủ dự án
+
+- Viết bằng Go, được dựa vào Postiz, công khai mã nguồn theo AGPL-3.0.
+- Giữ bắt buộc xác minh email.
+- Giao phó quyền quyết định kỹ thuật, chủ dự án nghiệm thu cuối. Quyền này không gồm: mua dịch vụ, tạo tài khoản, nhập secret, push, deploy, gửi hồ sơ xét duyệt.
+- Domain `postin.one` (chủ dự án xác nhận 27/11/2026).
+- VPS: OVHcloud, đã mua 27/11/2026. Tên `vps-aa9d8a86.vps.ovh.ca`, IPv4 `15.235.255.46`, IPv6 `2402:1f00:8000:800::5267`. VPS-2 (4 vCore, 8 GB, 75 GB), Singapore, gia hạn tháng không cam kết (kỳ sau 27/12/2026).
+  - Đã cài lại Ubuntu 24.04 với key `~/.ssh/postinone_ed25519` (trên máy chủ dự án, không passphrase): `ssh -i ~/.ssh/postinone_ed25519 ubuntu@15.235.255.46`. `sudo` không hỏi mật khẩu (mặc định OVH).
+  - Đã chạy `deploy/setup-server.sh`: cập nhật, `ufw` chỉ mở 22/80/443, tắt SSH bằng mật khẩu, Docker và Compose. Chưa clone code, chưa chạy app.
+  - Trang quản lý cũ (manager) bị màn nhắc 2FA che; dùng Console mới: https://console.ca.ovhcloud.com/#/bare-metal/vps. Chủ dự án nên bật 2FA.
+- Repo public: chủ dự án chưa tạo. Thiếu nó thì site HTTPS không khởi động (`SOURCE_URL`). Trước khi push phải hỏi lại: push nguyên lịch sử hay tạo lịch sử mới.
+- Đã chốt 27/11/2026: DNS chuyển sang Cloudflare (proxy **tắt**, vì gói Free chặn request trên 100 MB), gửi mail bằng Resend. Theo đó: nhận mail bằng Cloudflare Email Routing, sao lưu lên R2.
+
+Nút sao chép cài đặt giữa các kênh cố ý không chép quyền xem, quyền tương tác và ô đồng ý, theo guideline TikTok. Đừng nới ra khi chưa đối chiếu lại guideline.
+
+## Việc chủ dự án còn phải làm
+
+Theo thứ tự trong `docs/DEPLOY.md` rồi `docs/TIKTOK.md`:
+
+1. VPS.
+2. Cloudflare (DNS, Email Routing, R2) và Resend.
+3. App và key trên TikTok (Sandbox), Meta, Google Cloud. Redirect URI: `https://postin.one/api/oauth/callback/<tiktok|facebook|youtube>`.
+4. Repo public để đặt `SOURCE_URL`. **Trước khi push:** `YEU-CAU.md` và trang pháp lý có tên và email chủ dự án, `YEU-CAU.md` đã nằm trong lịch sử commit.
+5. Đọc lại Privacy và Terms, nhờ người có chuyên môn pháp lý xem.
+
+## Quy tắc TikTok cần nhớ
+
+TikTok từ chối app dùng riêng hoặc nội bộ. Cần website hoàn chỉnh, domain đã verify, video demo quay trên Sandbox khớp domain đã khai. Khi chưa qua audit, bài chỉ ở chế độ riêng tư. Chi tiết ở `YEU-CAU.md` mục 7.
+
+## Môi trường trên máy hiện tại
+
+- Go 1.27 tại `/snap/bin` (thêm vào `PATH`). Node 22.23.4 qua `nvm use 22.23.4`; shell mặc định có thể trỏ Node cũ.
+- `make db` chạy container `postinone-db`, cổng 5460. `make test` dùng database `postinone_test` và **xoá dữ liệu trong đó**.
+- Có thể còn một server demo (nền tảng giả) ở cổng 8090, tự tắt sau tối đa 4 giờ kể từ lúc bật. Nó là binary test tạm, không nằm trong repo, dùng database `postinone_demo`.
+- Máy có container của project khác. Không đụng vào.
+- `docs/giao-dien/` là 4 mẫu giao diện tĩnh, chưa commit, không phải code app.
+- Thử gói deploy ở local: đặt `COMPOSE_PROJECT_NAME=postinonetest` và một `deploy/compose.override.yml` đổi cổng Caddy, để không đụng cổng 80/443. `.env`, `backup.env`, `compose.override.yml` trong `deploy/` bị gitignore.
+- `.claude/settings.json` trong thư mục này còn chặn đọc repo `postiz-app`, tạo từ quyết định cũ. Chủ dự án tự xoá nếu cần đọc repo đó.
+- Bản fork Postiz đã rebrand nằm ở `../postiz-app`, nhánh `feat/postinone-rebrand`, chỉ để tham khảo, không deploy.

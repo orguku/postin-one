@@ -1,0 +1,73 @@
+# Production stack. Start or update it with deploy/up.sh, not by hand: up.sh records
+# which commit is running so the site links to its exact source (AGPL-3.0).
+name: postinone
+
+x-logging: &logging
+  logging:
+    driver: local # rotates: 5 files of 20 MB per container
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postinone
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in deploy/.env}
+      POSTGRES_DB: postinone
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -q -U postinone
+      interval: 5s
+      retries: 20
+    <<: *logging
+
+  app:
+    build: ..
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BASE_URL: https://${DOMAIN:?set DOMAIN in deploy/.env}
+      DATABASE_URL: postgres://postinone:${DB_PASSWORD}@db:5432/postinone?sslmode=disable
+      SOURCE_URL: ${REPO_URL:?set REPO_URL in deploy/.env}/tree/${GIT_COMMIT:?run deploy/up.sh once}
+      CLIENT_IP_HEADER: X-Real-IP
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+    <<: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    <<: *logging
+
+  # Not a running service: deploy/backup.sh and deploy/restore.sh use it.
+  backup:
+    image: restic/restic:0.18.1
+    profiles: [tools]
+    env_file: backup.env
+    hostname: postinone
+    volumes:
+      - media:/backup/media
+      - restic_cache:/root/.cache/restic
+
+volumes:
+  db:
+  media:
+  caddy_data:
+  caddy_config:
+  restic_cache:

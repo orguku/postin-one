@@ -1,0 +1,9 @@
+.env
+.claude/
+data/
+bin/
+web/node_modules/
+web/dist/
+deploy/.env
+deploy/backup.env
+deploy/compose.override.yml
