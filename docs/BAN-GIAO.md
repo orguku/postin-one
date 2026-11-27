@@ -14,7 +14,12 @@ Chưa cấu hình sao lưu (R2).
 - Kết nối kênh qua Login Kit: đạt (kênh hiện tên và ảnh).
 - Đăng thẳng `SELF_ONLY`: đạt, TikTok trả `PUBLISH_COMPLETE` sau khoảng 18 giây, chủ dự án thấy bài riêng tư trên tài khoản.
 - Gửi inbox: TikTok trả `SEND_TO_USER_INBOX` (bài #1, trạng thái `inbox`), nhưng chủ dự án **chưa thấy thông báo** trong app TikTok lúc ghi. Chưa kết luận.
-- Chưa thử: bước 4–10 trong `docs/TIKTOK.md` mục 3. Domain: `postin.one` (Namecheap, hết hạn 27/11/2027). DNS đã chuyển sang Cloudflare (tài khoản sẵn có của chủ dự án, gói Free), nameserver `melissa.ns.cloudflare.com`, `tim.ns.cloudflare.com`, đổi ở Namecheap 27/11/2026. Bản ghi: A `@` và A `www` → `15.235.255.46`, **DNS only**. Chuyển tiếp email của Namecheap đã ngừng.
+- Hẹn giờ (bước 4): đạt, bài hẹn 23:48:00 (giờ VN) được gửi lúc 23:48:04 và `published` lúc 23:48:22.
+- Chọn Everyone (bước 6): bài `failed` sau 5 giây với lý do TikTok `unaudited_client_can_only_post_to_private_accounts` (chỉ tiếng Anh). Cùng lỗi này cũng trả về cho bài `SELF_ONLY` khi tài khoản đang **công khai**: TikTok xét chế độ tài khoản, không chỉ quyền xem của bài.
+- Video dài hơn giới hạn (bước 7): giao diện chặn ("This account accepts videos up to 3600 seconds"). Kiểm tra phía server chưa thử với TikTok thật.
+- Khởi động lại giữa chừng (bước 9): (a) dừng trước khi có `publish_id`: chạy lại gọi init đúng một lần, không trùng; (b) dừng khi đang upload (`chunk 1 of 1: context canceled`, đã có `publish_id`): app chỉ hỏi trạng thái, không init lại, chủ dự án xác nhận TikTok **không có bài**. Bài #5 chờ đủ 1 giờ (`giveUpAfter`) rồi mới thành `failed`.
+- Làm mới token (bước 10): ép `expires_at` còn 5 phút, mở form soạn bài, app lấy token mới, hạn mới +24 giờ.
+- Chưa thử: ngắt kết nối (bước 8); thông báo inbox trên điện thoại. Domain: `postin.one` (Namecheap, hết hạn 27/11/2027). DNS đã chuyển sang Cloudflare (tài khoản sẵn có của chủ dự án, gói Free), nameserver `melissa.ns.cloudflare.com`, `tim.ns.cloudflare.com`, đổi ở Namecheap 27/11/2026. Bản ghi: A `@` và A `www` → `15.235.255.46`, **DNS only**. Chuyển tiếp email của Namecheap đã ngừng.
 - Resend (tài khoản sẵn có `hongviet.xyz`, vùng Tokyo): `postin.one` **đã verified**. Bản ghi trên Cloudflare: TXT `resend._domainkey`, CNAME `send` → `send.forge.rmta.net`, CNAME `rsend` → `rsend-apne1.forge.rmta.net` (DNS only), TXT `_dmarc` (xem dòng dưới). Không thêm MX nhận thư của Resend.
 - Cloudflare Email Routing: đã bật cho `postin.one` (MX route1-3, SPF `include:_spf.mx.cloudflare.net` ở `@`, DKIM `cf2024-1`). Đích `hongviet.congviec@gmail.com` đã xác minh. Quy tắc `support@postin.one` và `dmarc@postin.one` chuyển về đó. DMARC đã thành `v=DMARC1; p=none; rua=mailto:dmarc@postin.one`.
 
