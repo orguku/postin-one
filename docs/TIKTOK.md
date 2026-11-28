@@ -130,8 +130,8 @@ Trước khi bấm Submit, chủ dự án xác nhận từng dòng:
 Mẫu giải thích cho reviewer:
 
 > PostIn.one (https://postin.one) is a public web app where creators schedule and publish videos to their own TikTok account.
-> - user.info.basic: after Login Kit authorization we show the connected account's display name and avatar on the Channels page and in the composer (video 1, steps 5 and 7).
-> - video.publish: Direct Post. Before showing the form we query creator info, display the nickname, list privacy options with no default, keep interaction options unchecked and disabled when the creator turned them off, offer commercial content disclosure, and require the Music Usage Confirmation before upload. The video is sent only after the user's explicit consent, and the status is polled (video 1, steps 7 to 14).
+> - user.info.basic: after Login Kit authorization we show the connected account's display name and avatar on the Channels page and in the composer (video 1).
+> - video.publish: Direct Post. Before showing the form we query creator info, display the nickname, list privacy options with no default, keep interaction options unchecked and disabled when the creator turned them off, offer commercial content disclosure, and require the Music Usage Confirmation before upload. The video is sent only after the user's explicit consent, and the status is polled (video 1). Scheduling, editing, canceling and disconnecting are in video 3.
 > - video.upload: users can instead send a video to their TikTok inbox and finish it in the TikTok app (video 2).
 > The demo was recorded in our sandbox, so posts are private. Video 2's phone part was recorded hours later: sandbox inbox notifications arrived with a delay.
 
