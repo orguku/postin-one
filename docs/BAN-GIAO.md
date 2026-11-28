@@ -1,8 +1,8 @@
 # Bàn giao
 
-Cập nhật 27/11/2026 (phiên deploy). Nhánh `main`, remote `origin` = https://github.com/orguku/postin-one (public, tạo bằng `gh` của tài khoản `orguku`).
+Cập nhật 28/11/2026. Nhánh `main`, remote `origin` = https://github.com/orguku/postin-one (public, tạo bằng `gh` của tài khoản `orguku`).
 
-**Đang chạy:** https://postin.one trên VPS OVH, commit `95e7217` (đã push), chứng chỉ Let's Encrypt qua Caddy. Lịch sử public bắt đầu từ một commit gốc mới, tác giả `Nguyễn Hồng Việt <hongviet.congviec@gmail.com>` (chủ dự án chọn để không lộ email icloud). Lịch sử cũ chỉ còn ở nhánh local `history-private`: **không push nhánh này**. Repo này đặt `user.email` local là email công việc.
+**Đang chạy:** https://postin.one trên VPS OVH, commit `89aae8e` (đã push, deploy 28/11/2026), chứng chỉ Let's Encrypt qua Caddy. Lịch sử public bắt đầu từ một commit gốc mới, tác giả `Nguyễn Hồng Việt <hongviet.congviec@gmail.com>` (chủ dự án chọn để không lộ email icloud). Lịch sử cũ chỉ còn ở nhánh local `history-private`: **không push nhánh này**. Repo này đặt `user.email` local là email công việc.
 
 **Email đã thử thật (27/11/2026):** đăng ký trên https://postin.one, thư xác minh đến Gmail, xác minh được, Gmail báo SPF, DKIM, DMARC đều PASS. **Việc còn treo:** API key Resend đang dùng từng bị dán vào chat; chủ dự án cần tạo key mới, revoke key cũ, nhập lại bằng lệnh `read -rsp` trong `docs/DEPLOY.md`, rồi `docker compose up -d --force-recreate app`.
 
@@ -29,6 +29,8 @@ Cập nhật 27/11/2026 (phiên deploy). Nhánh `main`, remote `origin` = https:
 - Nền tảng: TikTok, Facebook Page, YouTube.
 - Web React: dòng thời gian, tuần, tháng; soạn một video cho nhiều kênh; thư viện video; kênh; tài khoản; trang giới thiệu, Privacy, Terms; tiếng Anh và tiếng Việt.
 - Giao diện: phong cách "ấm và tối giản" chủ dự án đã chọn.
+- Phiên đăng nhập: cookie 30 ngày. Khi phiên còn hạn, `/login` và `/register` tự chuyển vào `/app`, header trang công khai hiện "Mở ứng dụng".
+- Dòng thời gian mẫu ở trang chủ dùng 3 ảnh CC0 của StockSnap, lưu ở `web/public/sample/` (không tải từ trang khác).
 - Logo: chữ P bo tròn với chấm cam (mẫu C, chủ dự án chọn 28/11/2026). `web/public/logo.svg` dùng cho logo và favicon; icon 1024×1024 cho TikTok ở `docs/brand/icon-1024.png` (đã thay trong Sandbox). Trang so sánh các mẫu: https://claude.ai/artifact/6VP4kYHLVVeAvWFGSzAG4D (riêng tư).
 - Gói deploy: `Dockerfile`, `deploy/` (Compose, Caddy HTTPS, PostgreSQL 17, sao lưu database bằng restic, giữ 14 ngày, không sao lưu video). Privacy đã thêm đoạn sao lưu. Hướng dẫn: `docs/DEPLOY.md`, TikTok: `docs/TIKTOK.md`. Đã thử trên máy local: build, chạy, sao lưu vào kho local, xoá dữ liệu rồi khôi phục được database và video.
 
