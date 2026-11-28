@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useApi, type Me } from '../api';
 import { LanguageSwitch, useT } from '../i18n';
 import { Link } from '../router';
 import { Brand, Sample, SourceLink } from '../ui';
@@ -15,14 +16,21 @@ const External = ({ href, children }: { href: string; children: string }) => (
 
 export function PublicPage({ children }: { children: ReactNode }) {
   const t = useT();
+  const { data: me } = useApi<Me>('/me');
   return (
     <div className="public">
       <header>
         <Brand href="/" />
         <nav>
           <LanguageSwitch />
-          <Link href="/login">{t('Sign in', 'Đăng nhập')}</Link>
-          <Link className="button" href="/register">{t('Create account', 'Tạo tài khoản')}</Link>
+          {me ? (
+            <Link className="button" href="/app">{t('Open app', 'Mở ứng dụng')}</Link>
+          ) : (
+            <>
+              <Link href="/login">{t('Sign in', 'Đăng nhập')}</Link>
+              <Link className="button" href="/register">{t('Create account', 'Tạo tài khoản')}</Link>
+            </>
+          )}
         </nav>
       </header>
       <main>{children}</main>

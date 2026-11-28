@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { api } from '../api';
+import { useEffect, useState, type FormEvent } from 'react';
+import { api, useApi, type Me } from '../api';
 import { LanguageSwitch, useT } from '../i18n';
 import { Link, navigate } from '../router';
 import { Brand, ErrorText, Sample } from '../ui';
@@ -11,6 +11,11 @@ export function Auth({ register }: { register: boolean }) {
   const [adult, setAdult] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // a session that is still valid skips the form
+  const { data: me } = useApi<Me>('/me');
+  useEffect(() => {
+    if (me) navigate('/app');
+  }, [me]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
