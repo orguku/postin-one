@@ -143,7 +143,7 @@ func setup(t *testing.T) *env {
 	}
 	f := &fake{}
 	sent := &outbox{}
-	a, err := New(ctx, Config{MediaDir: t.TempDir(), WebDir: t.TempDir(), MaxVideo: 4096, Quota: 600, KeepDone: 48 * time.Hour, KeepFailed: 72 * time.Hour}, db, box, sent, f)
+	a, err := New(ctx, Config{MediaDir: t.TempDir(), WebDir: t.TempDir(), MaxVideo: 4096, Quota: 600, KeepDone: 24 * time.Hour, KeepFailed: 72 * time.Hour}, db, box, sent, f)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -287,7 +287,7 @@ func (e *env) count(query string) (n int) {
 	return
 }
 
-// A failed or canceled post keeps its video 3 days, a delivered one 48 hours,
+// A failed or canceled post keeps its video 3 days, a delivered one 24 hours,
 // and a waiting one for good; the video goes once every post is past its time.
 func TestExpireFailedAndMixed(t *testing.T) {
 	e := setup(t)
@@ -310,7 +310,7 @@ func TestExpireFailedAndMixed(t *testing.T) {
 	if videos() != 1 {
 		t.Fatal("deleted a video that a waiting post needs")
 	}
-	set(done, "published", "49 hours")
+	set(done, "published", "25 hours")
 	set(failed, "failed", "71 hours")
 	if videos() != 1 {
 		t.Fatal("deleted a video less than 3 days after its post failed")
@@ -318,6 +318,25 @@ func TestExpireFailedAndMixed(t *testing.T) {
 	set(failed, "canceled", "73 hours")
 	if videos() != 0 {
 		t.Fatal("kept a video whose posts are all over")
+	}
+}
+
+// After a restore from a backup, which holds no videos, a post fails without
+// reaching the platform.
+func TestMissingVideoFile(t *testing.T) {
+	e := setup(t)
+	c := e.client("a@example.test")
+	id := c.schedule(c.connect(), c.upload(201, video(200)))
+	files, _ := filepath.Glob(filepath.Join(e.app.cfg.MediaDir, "*", "*"))
+	for _, f := range files {
+		os.Remove(f)
+	}
+	e.run()
+	if status, reason := e.status(id); status != "failed" || !strings.Contains(reason, "missing") {
+		t.Fatal(status, reason)
+	}
+	if e.fake.starts.Load() != 0 {
+		t.Fatal("reached the platform")
 	}
 }
 
@@ -344,11 +363,11 @@ func TestPublishAndExpire(t *testing.T) {
 	if err := e.app.expireMedia(context.Background()); err != nil || e.count(`SELECT count(*) FROM media`) != 1 {
 		t.Fatal("deleted a fresh video", err)
 	}
-	e.exec(`UPDATE posts SET finished_at = now() - interval '47 hours'`)
+	e.exec(`UPDATE posts SET finished_at = now() - interval '23 hours'`)
 	if err := e.app.expireMedia(context.Background()); err != nil || e.count(`SELECT count(*) FROM media`) != 1 {
-		t.Fatal("deleted a video before 48 hours", err)
+		t.Fatal("deleted a video before 24 hours", err)
 	}
-	e.exec(`UPDATE posts SET finished_at = now() - interval '49 hours'`)
+	e.exec(`UPDATE posts SET finished_at = now() - interval '25 hours'`)
 	if err := e.app.expireMedia(context.Background()); err != nil || e.count(`SELECT count(*) FROM media`) != 0 {
 		t.Fatal("kept an expired video", err)
 	}

@@ -6,7 +6,7 @@ Cập nhật 27/11/2026 (phiên deploy). Nhánh `main`, remote `origin` = https:
 
 **Email đã thử thật (27/11/2026):** đăng ký trên https://postin.one, thư xác minh đến Gmail, xác minh được, Gmail báo SPF, DKIM, DMARC đều PASS. **Việc còn treo:** API key Resend đang dùng từng bị dán vào chat; chủ dự án cần tạo key mới, revoke key cũ, nhập lại bằng lệnh `read -rsp` trong `docs/DEPLOY.md`, rồi `docker compose up -d --force-recreate app`.
 
-**Sao lưu (28/11/2026):** R2 bucket `postinone-backup` (private, vùng Asia Pacific, Standard) trong tài khoản Cloudflare của chủ dự án; token R2 chỉ quyền Object Read & Write cho bucket đó, chủ dự án tự nhập. `deploy/backup.env` trên VPS có `AWS_DEFAULT_REGION=auto`. Đã chạy lần đầu (snapshot `e5fcb7cb`, 3,96 MB), khôi phục thử ra thư mục tạm: dump đọc được, video khớp SHA-256, `restic check` không lỗi. Cron `/etc/cron.d/postinone-backup` chạy 20:30 UTC (3:30 giờ VN), log `/var/log/postinone-backup.log`. Chưa có cảnh báo tự động khi sao lưu lỗi. Chưa thử `restore.sh` trên VPS thật (đã thử ở local).
+**Sao lưu (28/11/2026):** R2 bucket `postinone-backup` (private, vùng Asia Pacific, Standard) trong tài khoản Cloudflare của chủ dự án; token R2 chỉ quyền Object Read & Write cho bucket đó, chủ dự án tự nhập. `deploy/backup.env` trên VPS có `AWS_DEFAULT_REGION=auto`. Đã chạy lần đầu (snapshot `e5fcb7cb`, 3,96 MB, **còn chứa video thử**), khôi phục thử ra thư mục tạm: dump đọc được, video khớp SHA-256, `restic check` không lỗi. Từ 28/11/2026 chủ dự án chọn **chỉ sao lưu database** (`compose.yml` bỏ volume video khỏi dịch vụ `backup`). Cron `/etc/cron.d/postinone-backup` chạy 20:30 UTC (3:30 giờ VN), log `/var/log/postinone-backup.log`. Chưa có cảnh báo tự động khi sao lưu lỗi. Chưa thử `restore.sh` trên VPS thật (đã thử ở local).
 
 **TikTok (27/11/2026):** app mới **PostIn.one**, App ID `7712761835493230610`, thuộc tổ chức "Nguyen Hong Viet" (app POST BAI của ttup để nguyên). Domain `postin.one` đã verify bằng TXT ở `@` trên Cloudflare (`tiktok-developers-site-verification=...`): **không xoá bản ghi này**. Sandbox `postin-one-sandbox` đã lưu: icon `docs/brand/icon-1024.png`, Productivity, Terms/Privacy/Web URL trên postin.one, Login Kit (redirect `https://postin.one/api/oauth/callback/tiktok`), Content Posting API bật Direct Post, scope `user.info.basic`, `video.publish`, `video.upload`. Bản Production draft **chưa lưu** (TikTok chặn lưu khi thiếu phần giải thích và video demo): điền lại khi nộp, có thể dùng nút Import từ Sandbox. Mẫu giải thích (897 ký tự) ở `docs/TIKTOK.md`. Target user đã thêm, key Sandbox (`sb...`) đã nhập trên VPS.
 
@@ -25,11 +25,11 @@ Cập nhật 27/11/2026 (phiên deploy). Nhánh `main`, remote `origin` = https:
 
 ## Đã xong
 
-- Backend Go: tài khoản, xác minh email, quên mật khẩu, email báo bài lỗi (SMTP), giới hạn chống lạm dụng, media MP4 (250 MB, 2 GB mỗi người, tự xoá 48 giờ sau khi đăng, 3 ngày sau khi bài lỗi hoặc bị huỷ), hàng đợi đăng bài chống đăng trùng.
+- Backend Go: tài khoản, xác minh email, quên mật khẩu, email báo bài lỗi (SMTP), giới hạn chống lạm dụng, media MP4 (250 MB, 2 GB mỗi người, tự xoá 24 giờ sau khi đăng, 3 ngày sau khi bài lỗi hoặc bị huỷ), hàng đợi đăng bài chống đăng trùng.
 - Nền tảng: TikTok, Facebook Page, YouTube.
 - Web React: dòng thời gian, tuần, tháng; soạn một video cho nhiều kênh; thư viện video; kênh; tài khoản; trang giới thiệu, Privacy, Terms; tiếng Anh và tiếng Việt.
 - Giao diện: phong cách "ấm và tối giản" chủ dự án đã chọn.
-- Gói deploy: `Dockerfile`, `deploy/` (Compose, Caddy HTTPS, PostgreSQL 17, sao lưu và khôi phục bằng restic, giữ 14 ngày). Privacy đã thêm đoạn sao lưu. Hướng dẫn: `docs/DEPLOY.md`, TikTok: `docs/TIKTOK.md`. Đã thử trên máy local: build, chạy, sao lưu vào kho local, xoá dữ liệu rồi khôi phục được database và video.
+- Gói deploy: `Dockerfile`, `deploy/` (Compose, Caddy HTTPS, PostgreSQL 17, sao lưu database bằng restic, giữ 14 ngày, không sao lưu video). Privacy đã thêm đoạn sao lưu. Hướng dẫn: `docs/DEPLOY.md`, TikTok: `docs/TIKTOK.md`. Đã thử trên máy local: build, chạy, sao lưu vào kho local, xoá dữ liệu rồi khôi phục được database và video.
 
 `make test` đạt ở commit trên.
 

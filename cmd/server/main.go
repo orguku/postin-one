@@ -61,7 +61,7 @@ func run() error {
 
 	maxVideo, err1 := number("MAX_VIDEO_MB", 250)
 	quota, err2 := number("QUOTA_MB", 2048)
-	keepDone, err3 := number("KEEP_DONE_HOURS", 48)
+	keepDone, err3 := number("KEEP_DONE_HOURS", 24)
 	keepFailed, err8 := number("KEEP_FAILED_HOURS", 72)
 	workers, err4 := number("WORKERS", defaultWorkers)
 	box, err5 := secret.New(os.Getenv("ENCRYPTION_KEY"))

@@ -2,7 +2,7 @@
 
 Tài liệu này hướng dẫn từng bước. Chủ dự án làm mọi việc liên quan đến tài khoản, thanh toán và secret. Mọi secret được tạo hoặc gõ thẳng trên máy chủ, không dán vào chat.
 
-**Đã thử:** trên máy local đã build image, chạy cả stack (Caddy dùng HTTPS nội bộ), đăng ký tài khoản, sao lưu vào kho restic local, xoá dữ liệu rồi khôi phục được cả database lẫn video.
+**Đã thử:** trên máy local đã build image, chạy cả stack (Caddy dùng HTTPS nội bộ), đăng ký tài khoản, sao lưu vào kho restic local, xoá dữ liệu rồi khôi phục được database. (Bản thử đó còn sao lưu cả video; từ 28/11/2026 chỉ sao lưu database.)
 **Chưa thử:** VPS thật, Let's Encrypt thật, Cloudflare, Resend, R2, TikTok.
 
 ## 0. Gói deploy gồm gì
@@ -13,11 +13,11 @@ Tài liệu này hướng dẫn từng bước. Chủ dự án làm mọi việc
 | `deploy/compose.yml` | PostgreSQL 17, app, Caddy. Chỉ Caddy mở cổng 80 và 443. Log của container tự xoay vòng |
 | `deploy/Caddyfile` | HTTPS tự động bằng Let's Encrypt. `www` chuyển về tên chính. Gửi IP thật của người dùng qua `X-Real-IP` |
 | `deploy/up.sh` | Build và chạy đúng commit đang checkout. Ghi commit vào `.env` để link mã nguồn trỏ đúng bản đang chạy (AGPL) |
-| `deploy/backup.sh` | Mỗi ngày: dump database, sao lưu cùng mọi video bằng restic (mã hoá trước khi gửi), giữ 14 bản |
-| `deploy/restore.sh` | Thay database và video bằng một bản sao lưu |
+| `deploy/backup.sh` | Mỗi ngày: dump database, sao lưu bằng restic (mã hoá trước khi gửi), giữ 14 bản. **Không sao lưu video** |
+| `deploy/restore.sh` | Thay database bằng một bản sao lưu. Video trên máy giữ nguyên |
 | `deploy/env.example`, `deploy/backup.env.example` | Mẫu cấu hình |
 
-Privacy đã có đoạn nói về sao lưu: mỗi ngày, mã hoá, giữ 14 ngày, dữ liệu đã xoá có thể còn trong bản sao lưu tối đa khoảng 15 ngày. Đổi số ngày giữ thì phải sửa cả `backup.sh` và Privacy.
+Privacy đã có đoạn nói về sao lưu: mỗi ngày, chỉ database, mã hoá, giữ 14 ngày, dữ liệu đã xoá có thể còn trong bản sao lưu tối đa khoảng 15 ngày. Đổi số ngày giữ thì phải sửa cả `backup.sh` và Privacy.
 
 ## 1. Chuẩn bị (chủ dự án quyết định)
 
@@ -192,7 +192,7 @@ docker compose run --rm backup snapshots   # chọn bản, hoặc dùng latest
 ./up.sh
 ```
 
-`restore.sh` lấy file dump trước. Nếu bản sao lưu hỏng thì script dừng lại và chưa sửa gì. Sau đó script dừng app, thay database, xoá rồi khôi phục toàn bộ video.
+`restore.sh` lấy file dump trước. Nếu bản sao lưu hỏng thì script dừng lại và chưa sửa gì. Sau đó script dừng app và thay database. Video không có trong bản sao lưu: bài đang chờ mà mất file video sẽ báo lỗi "The video file is missing", người dùng tải video lên lại.
 
 Khôi phục khi mất cả VPS:
 

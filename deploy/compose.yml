@@ -62,7 +62,6 @@ services:
     env_file: backup.env
     hostname: postinone
     volumes:
-      - media:/backup/media
       - restic_cache:/root/.cache/restic
 
 volumes:

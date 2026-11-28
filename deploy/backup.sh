@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Daily off-site backup: a database dump and every video, encrypted by restic
-# before it leaves the server. Keeps 14 daily snapshots (Privacy Policy says so).
+# Daily off-site backup of the database dump, encrypted by restic before it
+# leaves the server. Videos are not backed up: they are short-lived copies the
+# users still have. Keeps 14 daily snapshots (Privacy Policy says so).
 set -euo pipefail
 cd "$(dirname "$0")"
 

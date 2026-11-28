@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"log/slog"
 	"net/url"
+	"os"
 	"regexp"
 	"time"
 
@@ -149,6 +151,10 @@ func (a *App) publish(ctx context.Context, j *job) error {
 	}
 	if j.file == nil {
 		return a.finish(ctx, j, "failed", "The video was deleted")
+	}
+	// backups hold no videos, so after a restore the row can outlive its file
+	if _, err := os.Stat(a.path(*j.file)); errors.Is(err, fs.ErrNotExist) {
+		return a.finish(ctx, j, "failed", "The video file is missing. Upload the video again")
 	}
 	out := platform.Post{Caption: j.caption, Settings: j.settings, Media: a.source(*j.file, *j.size, *j.duration)}
 	// the account settings may have changed since the post was scheduled
