@@ -149,6 +149,14 @@ function Fields({ creator, value, onChange }: Editor<CreatorInfo, TikTokSettings
             )}
           </p>
         )}
+        {value.mode === 'inbox' && (
+          <p className="note">
+            {t(
+              'When the calendar shows "Sent to inbox", TikTok has received the video. TikTok then sends the notification to your app itself, which can take from a few minutes to several hours.',
+              'Khi lịch đăng báo "Đã vào hộp thư" là TikTok đã nhận video. Sau đó chính TikTok gửi thông báo tới app, có thể mất từ vài phút đến vài giờ.'
+            )}
+          </p>
+        )}
       </fieldset>
 
       {value.mode === 'direct' && (

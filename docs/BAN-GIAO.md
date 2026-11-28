@@ -13,7 +13,7 @@ Cập nhật 27/11/2026 (phiên deploy). Nhánh `main`, remote `origin` = https:
 **Thử thật với TikTok Sandbox (27/11/2026, tài khoản riêng tư):**
 - Kết nối kênh qua Login Kit: đạt (kênh hiện tên và ảnh).
 - Đăng thẳng `SELF_ONLY`: đạt, TikTok trả `PUBLISH_COMPLETE` sau khoảng 18 giây, chủ dự án thấy bài riêng tư trên tài khoản.
-- Gửi inbox: TikTok trả `SEND_TO_USER_INBOX` (bài #1, trạng thái `inbox`), nhưng chủ dự án **chưa thấy thông báo** trong app TikTok lúc ghi. Chưa kết luận.
+- Gửi inbox: đạt. TikTok trả `SEND_TO_USER_INBOX` sau khoảng 18 giây, nhưng thông báo trong app TikTok đến **sau khoảng 6 giờ**. Form soạn bài đã có ghi chú việc này (commit sau `55bd740`).
 - Hẹn giờ (bước 4): đạt, bài hẹn 23:48:00 (giờ VN) được gửi lúc 23:48:04 và `published` lúc 23:48:22.
 - Chọn Everyone (bước 6): bài `failed` sau 5 giây với lý do TikTok `unaudited_client_can_only_post_to_private_accounts` (chỉ tiếng Anh). Cùng lỗi này cũng trả về cho bài `SELF_ONLY` khi tài khoản đang **công khai**: TikTok xét chế độ tài khoản, không chỉ quyền xem của bài.
 - Video dài hơn giới hạn (bước 7): giao diện chặn ("This account accepts videos up to 3600 seconds"). Kiểm tra phía server chưa thử với TikTok thật.
