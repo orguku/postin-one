@@ -143,7 +143,7 @@ func setup(t *testing.T) *env {
 	}
 	f := &fake{}
 	sent := &outbox{}
-	a, err := New(ctx, Config{MediaDir: t.TempDir(), WebDir: t.TempDir(), MaxVideo: 4096, Quota: 600, KeepDays: 7}, db, box, sent, f)
+	a, err := New(ctx, Config{MediaDir: t.TempDir(), WebDir: t.TempDir(), MaxVideo: 4096, Quota: 600, KeepDone: 48 * time.Hour, KeepFailed: 72 * time.Hour}, db, box, sent, f)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -287,6 +287,40 @@ func (e *env) count(query string) (n int) {
 	return
 }
 
+// A failed or canceled post keeps its video 3 days, a delivered one 48 hours,
+// and a waiting one for good; the video goes once every post is past its time.
+func TestExpireFailedAndMixed(t *testing.T) {
+	e := setup(t)
+	c := e.client("a@example.test")
+	media := c.upload(201, video(200))
+	channel := c.connect()
+	failed, done := c.schedule(channel, media), c.schedule(channel, media)
+	videos := func() int {
+		t.Helper()
+		if err := e.app.expireMedia(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		return e.count(`SELECT count(*) FROM media`)
+	}
+	set := func(id int64, status, age string) {
+		e.exec(`UPDATE posts SET status = $2, finished_at = now() - $3::interval WHERE id = $1`, id, status, age)
+	}
+
+	set(failed, "failed", "80 hours")
+	if videos() != 1 {
+		t.Fatal("deleted a video that a waiting post needs")
+	}
+	set(done, "published", "49 hours")
+	set(failed, "failed", "71 hours")
+	if videos() != 1 {
+		t.Fatal("deleted a video less than 3 days after its post failed")
+	}
+	set(failed, "canceled", "73 hours")
+	if videos() != 0 {
+		t.Fatal("kept a video whose posts are all over")
+	}
+}
+
 func TestPublishAndExpire(t *testing.T) {
 	e := setup(t)
 	c := e.client("a@example.test")
@@ -310,7 +344,11 @@ func TestPublishAndExpire(t *testing.T) {
 	if err := e.app.expireMedia(context.Background()); err != nil || e.count(`SELECT count(*) FROM media`) != 1 {
 		t.Fatal("deleted a fresh video", err)
 	}
-	e.exec(`UPDATE posts SET finished_at = now() - interval '8 days'`)
+	e.exec(`UPDATE posts SET finished_at = now() - interval '47 hours'`)
+	if err := e.app.expireMedia(context.Background()); err != nil || e.count(`SELECT count(*) FROM media`) != 1 {
+		t.Fatal("deleted a video before 48 hours", err)
+	}
+	e.exec(`UPDATE posts SET finished_at = now() - interval '49 hours'`)
 	if err := e.app.expireMedia(context.Background()); err != nil || e.count(`SELECT count(*) FROM media`) != 0 {
 		t.Fatal("kept an expired video", err)
 	}

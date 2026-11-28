@@ -61,12 +61,13 @@ func run() error {
 
 	maxVideo, err1 := number("MAX_VIDEO_MB", 250)
 	quota, err2 := number("QUOTA_MB", 2048)
-	keep, err3 := number("KEEP_DAYS", 7)
+	keepDone, err3 := number("KEEP_DONE_HOURS", 48)
+	keepFailed, err8 := number("KEEP_FAILED_HOURS", 72)
 	workers, err4 := number("WORKERS", defaultWorkers)
 	box, err5 := secret.New(os.Getenv("ENCRYPTION_KEY"))
 	minFree, err6 := number("MIN_FREE_MB", 2048)
 	mailer, err7 := sender()
-	if err := errors.Join(err1, err2, err3, err4, err5, err6, err7); err != nil {
+	if err := errors.Join(err1, err2, err3, err4, err5, err6, err7, err8); err != nil {
 		return err
 	}
 	if strings.HasPrefix(env("BASE_URL", ""), "https://") && os.Getenv("SOURCE_URL") == "" {
@@ -105,14 +106,15 @@ func run() error {
 	}
 
 	service, err := app.New(ctx, app.Config{
-		BaseURL:   strings.TrimRight(env("BASE_URL", "http://localhost:8090"), "/"),
-		SourceURL: os.Getenv("SOURCE_URL"),
-		MediaDir:  env("MEDIA_DIR", "data/media"),
-		MaxVideo:  maxVideo << 20,
-		Quota:     quota << 20,
-		KeepDays:  int(keep),
-		WebDir:    env("WEB_DIR", "web/dist"),
-		MinFree:   minFree << 20,
+		BaseURL:    strings.TrimRight(env("BASE_URL", "http://localhost:8090"), "/"),
+		SourceURL:  os.Getenv("SOURCE_URL"),
+		MediaDir:   env("MEDIA_DIR", "data/media"),
+		MaxVideo:   maxVideo << 20,
+		Quota:      quota << 20,
+		KeepDone:   time.Duration(keepDone) * time.Hour,
+		KeepFailed: time.Duration(keepFailed) * time.Hour,
+		WebDir:     env("WEB_DIR", "web/dist"),
+		MinFree:    minFree << 20,
 
 		ClientIPHeader: os.Getenv("CLIENT_IP_HEADER"),
 	}, db, box, mailer, platforms...)

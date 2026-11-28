@@ -53,8 +53,8 @@ export function Library({ me, onChange }: { me: Me; onChange: () => void }) {
       <progress value={me.used_bytes} max={me.quota_bytes} />
       <p className="note">
         {t(
-          'A video is deleted automatically 7 days after all its posts were published.',
-          'Video tự bị xoá sau 7 ngày kể từ khi mọi bài dùng nó đã đăng xong.'
+          'A video is deleted automatically once all its posts are finished: 48 hours after a post was published, or 3 days after a post failed or was canceled.',
+          'Video tự bị xoá khi mọi bài dùng nó đã xong: 48 giờ sau khi bài đã đăng, hoặc 3 ngày sau khi bài bị lỗi hay bị huỷ.'
         )}
       </p>
       <UploadButton {...uploader} />

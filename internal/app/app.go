@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -29,14 +30,15 @@ import (
 var schema string
 
 type Config struct {
-	BaseURL   string // public address of the site, no trailing slash
-	SourceURL string // where users get the source code (AGPL-3.0)
-	MediaDir  string
-	MaxVideo  int64
-	Quota     int64
-	KeepDays  int
-	WebDir    string // built frontend; empty serves the API only
-	MinFree   int64  // uploads stop when the disk has less than this left
+	BaseURL    string // public address of the site, no trailing slash
+	SourceURL  string // where users get the source code (AGPL-3.0)
+	MediaDir   string
+	MaxVideo   int64
+	Quota      int64
+	KeepDone   time.Duration // a video is kept this long after its posts were delivered
+	KeepFailed time.Duration // and this long after its last post failed or was canceled
+	WebDir     string        // built frontend; empty serves the API only
+	MinFree    int64         // uploads stop when the disk has less than this left
 	// ClientIPHeader is set only behind a reverse proxy that overwrites it.
 	ClientIPHeader string
 }

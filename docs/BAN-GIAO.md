@@ -25,7 +25,7 @@ Cập nhật 27/11/2026 (phiên deploy). Nhánh `main`, remote `origin` = https:
 
 ## Đã xong
 
-- Backend Go: tài khoản, xác minh email, quên mật khẩu, email báo bài lỗi (SMTP), giới hạn chống lạm dụng, media MP4 (250 MB, 2 GB mỗi người, tự xoá sau 7 ngày), hàng đợi đăng bài chống đăng trùng.
+- Backend Go: tài khoản, xác minh email, quên mật khẩu, email báo bài lỗi (SMTP), giới hạn chống lạm dụng, media MP4 (250 MB, 2 GB mỗi người, tự xoá 48 giờ sau khi đăng, 3 ngày sau khi bài lỗi hoặc bị huỷ), hàng đợi đăng bài chống đăng trùng.
 - Nền tảng: TikTok, Facebook Page, YouTube.
 - Web React: dòng thời gian, tuần, tháng; soạn một video cho nhiều kênh; thư viện video; kênh; tài khoản; trang giới thiệu, Privacy, Terms; tiếng Anh và tiếng Việt.
 - Giao diện: phong cách "ấm và tối giản" chủ dự án đã chọn.

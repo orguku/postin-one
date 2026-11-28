@@ -11,7 +11,7 @@ Giấy phép **AGPL-3.0** (xem `LICENSE`). Dự án dựa trên [Postiz](https:/
 | API: đăng ký, đăng nhập, xoá tài khoản | Có |
 | Xác minh email, quên mật khẩu, email báo bài lỗi (SMTP) | Có, **chưa thử với nhà cung cấp email thật** |
 | Chống lạm dụng: giới hạn đăng ký và đăng nhập, xoá tài khoản chưa xác minh sau 48 giờ, dừng upload khi đĩa gần đầy | Có |
-| Media MP4, giới hạn 250 MB, hạn mức 2 GB, tự xoá sau 7 ngày | Có, lưu trên ổ đĩa |
+| Media MP4, giới hạn 250 MB, hạn mức 2 GB, tự xoá 48 giờ sau khi đăng, 3 ngày sau khi bài lỗi hoặc bị huỷ | Có, lưu trên ổ đĩa |
 | TikTok: kết nối, đăng thẳng, gửi vào inbox, hẹn giờ | Có. Đã thử trên Sandbox thật: kết nối, đăng thẳng riêng tư. Inbox và hẹn giờ chưa kiểm chứng xong |
 | Frontend React: đăng nhập, soạn bài TikTok, calendar, video, kênh, tài khoản | Có, tiếng Việt và tiếng Anh |
 | Website công khai, Privacy, Terms | Có, **bản nháp cần đọc lại** |
@@ -106,7 +106,7 @@ Xem thiết kế tại `docs/THIET-KE.md`.
 - Khi TikTok chưa audit app, bài chỉ đăng được ở chế độ riêng tư; giao diện chưa giải thích điều này trước khi TikTok từ chối.
 - Link mã nguồn chỉ hiện khi đặt `SOURCE_URL`. Site `https` không khởi động nếu thiếu.
 - Privacy ghi sao lưu mỗi ngày, giữ 14 ngày. Đổi lịch hoặc số ngày trong `deploy/backup.sh` thì phải sửa Privacy.
-- Giới hạn 250 MB, 2 GB và 7 ngày được ghi cứng trong văn bản web; đổi cấu hình thì phải sửa văn bản.
+- Giới hạn 250 MB, 2 GB, 48 giờ và 3 ngày được ghi cứng trong văn bản web; đổi cấu hình (`MAX_VIDEO_MB`, `QUOTA_MB`, `KEEP_DONE_HOURS`, `KEEP_FAILED_HOURS`) thì phải sửa văn bản.
 
 - Chưa thử với TikTok thật hoặc Sandbox. Các giả định về API cần kiểm chứng: upload dở dang không tạo bài, gọi init lặp lại không tạo bài, lượt init bỏ dở có tính vào hạn mức hay không, định dạng trả về khi thu hồi quyền.
 - **Chưa nên mở đăng ký công khai:** chưa xác minh email, chưa chống tạo tài khoản hàng loạt, chưa kiểm tra dung lượng đĩa còn trống. Giới hạn tần suất tính theo địa chỉ kết nối, nên sau reverse proxy mọi người dùng chung một hạn mức.

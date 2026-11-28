@@ -130,7 +130,7 @@ Chủ dự án trao quyền quyết định ngày 27/11/2026 và sẽ nghiệm t
 |---|---|
 | Video tối đa | 250 MB |
 | Hạn mức mỗi người | 2 GB |
-| Tự xoá video | 7 ngày sau khi đăng thành công, nếu không còn bài nào cần file |
+| Tự xoá video | Khi mọi bài dùng video đã xong: 48 giờ sau khi đăng hoặc gửi thành công, 3 ngày sau khi bài lỗi hoặc bị huỷ. Bài đang chờ giữ video. Chủ dự án đổi ngày 28/11/2026 (trước đó: 7 ngày, bài lỗi giữ đến khi người dùng xoá) |
 | Độ tuổi tối thiểu | 18 |
 | Mục tiêu tải ban đầu (giả định) | 500 người dùng, 1.000 video mỗi ngày. Phải có cách đo |
 | Máy chủ (giả định) | Một VPS 2 vCPU, 4 GB RAM, PostgreSQL cùng máy, có sao lưu ra ngoài máy |

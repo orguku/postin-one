@@ -248,21 +248,25 @@ func (a *App) dropMedia(ctx context.Context, id, userID int64, check string, arg
 	return true, nil
 }
 
-// expiredCheck: every post finished successfully long enough ago. A video with a
-// waiting, failed or canceled post is kept for a retry.
+// expiredCheck: the video has posts and every one of them is over: delivered
+// longer than $2 seconds ago, or failed or canceled longer than $3 seconds ago.
+// A waiting post keeps it.
 const expiredCheck = `SELECT EXISTS (SELECT 1 FROM posts WHERE media_id = $1)
-	AND NOT EXISTS (SELECT 1 FROM posts WHERE media_id = $1 AND
-	  (status NOT IN ('published','inbox') OR finished_at > now() - make_interval(days => $2)))`
+	AND NOT EXISTS (SELECT 1 FROM posts WHERE media_id = $1 AND (finished_at IS NULL
+	  OR status IN ('scheduled','publishing')
+	  OR (status IN ('published','inbox') AND finished_at > now() - make_interval(secs => $2))
+	  OR (status IN ('failed','canceled') AND finished_at > now() - make_interval(secs => $3))))`
 
 func (a *App) expireMedia(ctx context.Context) error {
+	done, failed := a.cfg.KeepDone.Seconds(), a.cfg.KeepFailed.Seconds()
 	rows, _ := a.db.Query(ctx, `SELECT DISTINCT m.id, m.user_id FROM media m JOIN posts p ON p.media_id = m.id
-		WHERE p.finished_at < now() - make_interval(days => $1)`, a.cfg.KeepDays)
+		WHERE p.finished_at < now() - make_interval(secs => least($1::float8, $2::float8))`, done, failed)
 	candidates, err := pgx.CollectRows(rows, pgx.RowToStructByPos[struct{ ID, UserID int64 }])
 	if err != nil {
 		return err
 	}
 	for _, c := range candidates {
-		if _, err := a.dropMedia(ctx, c.ID, c.UserID, expiredCheck, a.cfg.KeepDays); err != nil {
+		if _, err := a.dropMedia(ctx, c.ID, c.UserID, expiredCheck, done, failed); err != nil {
 			return err
 		}
 	}
