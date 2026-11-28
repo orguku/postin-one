@@ -83,20 +83,21 @@ export function Thumb({ mediaId }: { mediaId: number | null }) {
 // A drawing of a timeline for the public pages, not anyone's data.
 export function Sample() {
   const t = useT();
+  // CC0 photos from StockSnap: OJNJP03ZA3, HOT99SLGGV, C8QUV9KGQM
   const rows = [
-    ['11:00', t('Light review', 'Review đèn livestream'), 'next'],
-    ['16:45', t('Weekend questions', 'Hỏi đáp cuối tuần'), ''],
-    ['09:00', t('Behind the scenes', 'Hậu trường buổi chụp'), 'published'],
+    ['11:00', t('Light review', 'Review đèn livestream'), 'next', 'light'],
+    ['16:45', t('Weekend questions', 'Hỏi đáp cuối tuần'), '', 'questions'],
+    ['09:00', t('Behind the scenes', 'Hậu trường buổi chụp'), 'published', 'behind'],
   ];
   return (
     <div className="timeline sample" aria-hidden="true">
       <ol>
-        {rows.map(([time, title, state]) => (
+        {rows.map(([time, title, state, photo]) => (
           <li key={time} className={state}>
             <time>{time}</time>
             <span className="dot" />
             <div className="entry grow">
-              <span className="thumb" />
+              <img className="thumb" src={`/sample/${photo}.jpg`} alt="" />
               <b className="grow">{title}</b>
             </div>
           </li>
