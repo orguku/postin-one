@@ -14,7 +14,7 @@ Nguồn đọc ngày 3/12/2026, liệt kê ở cuối trang. Project Google Clou
 ## 1. Xác minh domain trong Search Console
 
 1. Mở https://search.google.com/search-console bằng email công việc → Add property → **Domain** → `postin.one`.
-2. Google đưa một bản ghi TXT. Thêm ở Cloudflare, tên `@`. **Không xoá** bản ghi TXT `tiktok-developers-site-verification` và TXT SPF đang có.
+2. Google đưa một bản ghi TXT. Thêm ở Cloudflare, tên `@`. **Không xoá** bản ghi TXT `tiktok-developers-site-verification` và TXT SPF đang có. Đã xác minh 3/12/2026; giữ bản ghi `google-site-verification` vĩnh viễn.
 3. Bấm Verify. Có thể phải chờ vài phút.
 
 Người xác minh phải là Owner hoặc Editor của project Google Cloud ở bước 2.
@@ -31,7 +31,7 @@ Người xác minh phải là Owner hoặc Editor của project Google Cloud ở
 | User type | External |
 | App name | `PostIn.one`. Không dùng chữ "YouTube" hay biến thể trong tên |
 | User support email | email công việc |
-| App logo | `docs/brand/icon-1024.png`. Nếu Google báo sai kích thước, gửi lại yêu cầu để làm bản đúng cỡ |
+| App logo | `docs/brand/icon-120.png` (120×120, đã tải lên 3/12/2026) |
 | Application home page | `https://postin.one` |
 | Privacy policy | `https://postin.one/privacy` |
 | Terms of service | `https://postin.one/terms` |
