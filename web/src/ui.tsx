@@ -19,7 +19,7 @@ export function YouTubeMark({ channelId }: { channelId?: string }) {
   const href = channelId ? `https://www.youtube.com/channel/${encodeURIComponent(channelId)}` : 'https://www.youtube.com';
   return (
     <a className="youtube-mark" href={href} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-      <img src="/youtube-icon.png" alt="YouTube" height="16" />
+      <img src="/youtube-icon.png" alt="YouTube" height="20" />
     </a>
   );
 }

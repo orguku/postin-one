@@ -25,7 +25,7 @@ Cập nhật 28/11/2026. Nhánh `main`, remote `origin` = https://github.com/org
 - Resend (tài khoản sẵn có `hongviet.xyz`, vùng Tokyo): `postin.one` **đã verified**. Bản ghi trên Cloudflare: TXT `resend._domainkey`, CNAME `send` → `send.forge.rmta.net`, CNAME `rsend` → `rsend-apne1.forge.rmta.net` (DNS only), TXT `_dmarc` (xem dòng dưới). Không thêm MX nhận thư của Resend.
 - Cloudflare Email Routing: đã bật cho `postin.one` (MX route1-3, SPF `include:_spf.mx.cloudflare.net` ở `@`, DKIM `cf2024-1`). Đích `hongviet.congviec@gmail.com` đã xác minh. Quy tắc `support@postin.one` và `dmarc@postin.one` chuyển về đó. DMARC đã thành `v=DMARC1; p=none; rua=mailto:dmarc@postin.one`.
 
-**YouTube (3/12/2026):** chủ dự án chọn làm YouTube trong lúc chờ TikTok duyệt; project Google Cloud dùng email công việc. Hướng dẫn và checklist ở `docs/YOUTUBE.md`. Đã thêm logo YouTube có link về kênh (trang Kênh, form soạn bài), **thiếu file `web/public/youtube-icon.png`**: chủ dự án tải bản gốc "Core YouTube icon" ở https://brand.youtube/youtube-icon/ (công cụ trình duyệt không tải được), chưa deploy phần này. Việc tiếp theo của chủ dự án: `docs/YOUTUBE.md` mục 1 đến 4.
+**YouTube (3/12/2026):** chủ dự án chọn làm YouTube trong lúc chờ TikTok duyệt; project Google Cloud dùng email công việc. Hướng dẫn và checklist ở `docs/YOUTUBE.md`. Đã thêm logo YouTube có link về kênh (trang Kênh, form soạn bài). `web/public/youtube-icon.png` là bản `yt_icon_red_digital.png` từ gói "Core YouTube icon" của https://brand.youtube/youtube-icon/ (chủ dự án tải 3/12/2026), chỉ thu nhỏ, không đổi màu. Việc tiếp theo của chủ dự án: `docs/YOUTUBE.md` mục 1 đến 4.
 
 ## Đã xong
 
