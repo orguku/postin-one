@@ -30,7 +30,7 @@ Cập nhật 28/11/2026. Nhánh `main`, remote `origin` = https://github.com/org
 **Thử thật YouTube (3/12/2026, kênh Spunki Battle):**
 - Bước 1 kết nối, 2 Private, 3 Unlisted + made for kids, 4 nhãn AI, 5 hẹn giờ (12:20:00 → đăng 12:20:21), 6 làm mới token: đạt, chủ dự án xác nhận trong YouTube Studio.
 - Bước 7: khởi động lại app khi đang upload (bài #22, `context canceled`), app thử lại sau 2 phút, Studio có đúng một video.
-- Bước 8 Disconnect: phía PostIn.one đạt (kênh gỡ, log không lỗi). Chưa xác nhận PostIn.one biến mất khỏi https://myaccount.google.com/connections của tài khoản kênh.
+- Bước 8 Disconnect: đạt. Kênh gỡ khỏi PostIn.one, log không lỗi, chủ dự án xác nhận PostIn.one không còn trong https://myaccount.google.com/connections của tài khoản kênh.
 - Chưa thử: bước 9 (thu hồi từ phía Google, cần kết nối lại), bước 10 (tài khoản không có kênh).
 - Video 16 giây quay dọc được YouTube xếp vào Shorts.
 
