@@ -1,6 +1,6 @@
 # YouTube: Google Cloud, thử thật, video demo, xác minh
 
-Nguồn đọc ngày 3/12/2026, liệt kê ở cuối trang. Project Google Cloud thuộc **email công việc** của chủ dự án (chủ dự án chọn 3/12/2026). **Chưa thử bước nào với YouTube thật.**
+Nguồn đọc ngày 3/12/2026, liệt kê ở cuối trang. Project Google Cloud thuộc **email công việc** của chủ dự án (chủ dự án chọn 3/12/2026). Thử thật ngày 3/12/2026 với kênh Spunki Battle: bước 1 đến 9 đạt, kết quả ở `docs/BAN-GIAO.md`.
 
 ## Điều cần biết trước
 
@@ -74,15 +74,15 @@ Nếu `.env` chưa có hai dòng đó, thêm `YOUTUBE_CLIENT_ID=` và `YOUTUBE_C
 
 Dùng kênh thử. Video thử có thể công khai, nên mặc định chọn **Private**.
 
-1. [ ] Kết nối YouTube: màn đồng ý hiện tên PostIn.one và đúng 2 quyền. Quay về `/app/channels`, kênh hiện tên, ảnh và logo YouTube (bấm vào mở đúng kênh).
-2. [ ] Đăng ngay, Private: trạng thái từ đang đăng sang đã đăng. Video có trong YouTube Studio với đúng tiêu đề, mô tả, Private, "not made for kids".
-3. [ ] Unlisted và "made for kids": YouTube Studio hiện đúng.
-4. [ ] Đánh dấu nội dung AI: YouTube Studio hiện nhãn nội dung đã chỉnh sửa.
-5. [ ] Hẹn giờ vài phút sau: gửi đúng giờ.
-6. [ ] Sau hơn 1 giờ: access token tự làm mới, đăng tiếp được.
-7. [ ] Khởi động lại app khi đang upload: không tạo hai video.
-8. [ ] Disconnect: báo trước bài đang chờ bị huỷ; kênh biến mất; PostIn.one không còn trong danh sách ở https://security.google.com/settings/security/permissions.
-9. [ ] Thu hồi ở trang bảo mật Google khi kênh còn kết nối: lần kiểm tra kế tiếp gỡ kênh (có thể chờ tới 7 ngày, hoặc ép `checked_at` cũ trong database).
+1. [x] Kết nối YouTube: màn đồng ý hiện tên PostIn.one và đúng 2 quyền. Quay về `/app/channels`, kênh hiện tên, ảnh và logo YouTube (bấm vào mở đúng kênh).
+2. [x] Đăng ngay, Private: trạng thái từ đang đăng sang đã đăng. Video có trong YouTube Studio với đúng tiêu đề, mô tả, Private, "not made for kids".
+3. [x] Unlisted và "made for kids": YouTube Studio hiện đúng.
+4. [x] Đánh dấu nội dung AI: YouTube Studio hiện nhãn nội dung đã chỉnh sửa.
+5. [x] Hẹn giờ vài phút sau: gửi đúng giờ.
+6. [x] Sau hơn 1 giờ: access token tự làm mới, đăng tiếp được.
+7. [x] Khởi động lại app khi đang upload: không tạo hai video.
+8. [x] Disconnect: báo trước bài đang chờ bị huỷ; kênh biến mất; PostIn.one không còn trong danh sách ở https://security.google.com/settings/security/permissions.
+9. [x] Thu hồi ở trang bảo mật Google khi kênh còn kết nối: lần kiểm tra kế tiếp gỡ kênh (có thể chờ tới 7 ngày, hoặc ép `checked_at` cũ trong database).
 10. [ ] Tài khoản Google không có kênh: báo lỗi rõ ràng, không tạo kênh rỗng.
 
 ## 6. Video demo cho xác minh

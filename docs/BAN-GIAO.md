@@ -31,7 +31,8 @@ Cập nhật 28/11/2026. Nhánh `main`, remote `origin` = https://github.com/org
 - Bước 1 kết nối, 2 Private, 3 Unlisted + made for kids, 4 nhãn AI, 5 hẹn giờ (12:20:00 → đăng 12:20:21), 6 làm mới token: đạt, chủ dự án xác nhận trong YouTube Studio.
 - Bước 7: khởi động lại app khi đang upload (bài #22, `context canceled`), app thử lại sau 2 phút, Studio có đúng một video.
 - Bước 8 Disconnect: đạt. Kênh gỡ khỏi PostIn.one, log không lỗi, chủ dự án xác nhận PostIn.one không còn trong https://myaccount.google.com/connections của tài khoản kênh.
-- Chưa thử: bước 9 (thu hồi từ phía Google, cần kết nối lại), bước 10 (tài khoản không có kênh).
+- Bước 9 thu hồi từ phía Google: đạt. Ngay sau khi thu hồi, access token cũ bị Google trả `401`, app coi là lỗi chưa chắc và hẹn kiểm tra lại sau 1 ngày. Lần kiểm tra sau phải làm mới token, nhận `invalid_grant` và gỡ kênh (thử bằng cách cho `checked_at` cũ và `expires_at = now()`). Kênh bị gỡ trong khoảng 1 ngày, trong hạn 30 ngày của chính sách.
+- Chưa thử: bước 10 (tài khoản không có kênh).
 - Video 16 giây quay dọc được YouTube xếp vào Shorts.
 
 ## Đã xong
