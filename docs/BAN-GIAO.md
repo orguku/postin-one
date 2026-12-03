@@ -25,7 +25,14 @@ Cập nhật 28/11/2026. Nhánh `main`, remote `origin` = https://github.com/org
 - Resend (tài khoản sẵn có `hongviet.xyz`, vùng Tokyo): `postin.one` **đã verified**. Bản ghi trên Cloudflare: TXT `resend._domainkey`, CNAME `send` → `send.forge.rmta.net`, CNAME `rsend` → `rsend-apne1.forge.rmta.net` (DNS only), TXT `_dmarc` (xem dòng dưới). Không thêm MX nhận thư của Resend.
 - Cloudflare Email Routing: đã bật cho `postin.one` (MX route1-3, SPF `include:_spf.mx.cloudflare.net` ở `@`, DKIM `cf2024-1`). Đích `hongviet.congviec@gmail.com` đã xác minh. Quy tắc `support@postin.one` và `dmarc@postin.one` chuyển về đó. DMARC đã thành `v=DMARC1; p=none; rua=mailto:dmarc@postin.one`.
 
-**YouTube (3/12/2026):** chủ dự án chọn làm YouTube trong lúc chờ TikTok duyệt; project Google Cloud dùng email công việc. Hướng dẫn và checklist ở `docs/YOUTUBE.md`. Đã thêm logo YouTube có link về kênh (trang Kênh, form soạn bài). `web/public/youtube-icon.png` là bản `yt_icon_red_digital.png` từ gói "Core YouTube icon" của https://brand.youtube/youtube-icon/ (chủ dự án tải 3/12/2026), chỉ thu nhỏ, không đổi màu. Việc tiếp theo của chủ dự án: `docs/YOUTUBE.md` mục 1 đến 4.
+**YouTube (3/12/2026):** chủ dự án chọn làm YouTube trong lúc chờ TikTok duyệt; project Google Cloud dùng email công việc. Hướng dẫn và checklist ở `docs/YOUTUBE.md`. Đã thêm logo YouTube có link về kênh (trang Kênh, form soạn bài). `web/public/youtube-icon.png` là bản `yt_icon_red_digital.png` từ gói "Core YouTube icon" của https://brand.youtube/youtube-icon/ (chủ dự án tải 3/12/2026), chỉ thu nhỏ, không đổi màu. Google Cloud (email công việc): project `postin-one`, YouTube Data API v3 bật, màn đồng ý External ở chế độ **Testing** (test user: tài khoản kênh Spunki Battle), client `postin-one-web` (redirect `/api/oauth/callback/youtube`), client ID và secret đã nhập trên VPS. Google xếp `youtube.upload` và `youtube.readonly` là **sensitive**: phải nộp xác minh scope trước khi mở cho người dùng thật. Chưa tải logo lên Branding (có logo là phải xác minh), chưa xác minh domain trong Search Console. Testing: refresh token hết hạn sau 7 ngày.
+
+**Thử thật YouTube (3/12/2026, kênh Spunki Battle):**
+- Bước 1 kết nối, 2 Private, 3 Unlisted + made for kids, 4 nhãn AI, 5 hẹn giờ (12:20:00 → đăng 12:20:21), 6 làm mới token: đạt, chủ dự án xác nhận trong YouTube Studio.
+- Bước 7: khởi động lại app khi đang upload (bài #22, `context canceled`), app thử lại sau 2 phút, Studio có đúng một video.
+- Bước 8 Disconnect: phía PostIn.one đạt (kênh gỡ, log không lỗi). Chưa xác nhận PostIn.one biến mất khỏi https://myaccount.google.com/connections của tài khoản kênh.
+- Chưa thử: bước 9 (thu hồi từ phía Google, cần kết nối lại), bước 10 (tài khoản không có kênh).
+- Video 16 giây quay dọc được YouTube xếp vào Shorts.
 
 ## Đã xong
 
