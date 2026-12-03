@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useT } from '../i18n';
+import { YouTubeMark } from '../ui';
 import {
   copyYouTube,
   emptyYouTube,
@@ -11,7 +12,7 @@ import {
 } from './youtube.rules';
 import type { Editor, PlatformUI } from './types';
 
-type Channel = { name: string };
+type Channel = { name: string; id?: string };
 
 function usePrivacyNames(): Record<string, string> {
   const t = useT();
@@ -46,7 +47,7 @@ function Fields({ creator, value, onChange }: Editor<Channel, YouTubeSettings>) 
     <>
       <div className="creator">
         <div>
-          {t('Uploading to', 'Tải lên kênh')} <strong>{creator.name}</strong>
+          {t('Uploading to', 'Tải lên kênh')} <strong>{creator.name}</strong> <YouTubeMark channelId={creator.id} />
         </div>
       </div>
       <label className="field">

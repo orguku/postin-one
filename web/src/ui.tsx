@@ -12,6 +12,18 @@ export function Brand({ href }: { href: string }) {
   );
 }
 
+// YouTube's branding rules: where channel data shows, the YouTube icon sits
+// beside it and links back to YouTube. The icon is the official file from
+// brand.youtube, unchanged.
+export function YouTubeMark({ channelId }: { channelId?: string }) {
+  const href = channelId ? `https://www.youtube.com/channel/${encodeURIComponent(channelId)}` : 'https://www.youtube.com';
+  return (
+    <a className="youtube-mark" href={href} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+      <img src="/youtube-icon.png" alt="YouTube" height="16" />
+    </a>
+  );
+}
+
 // AGPL-3.0: people using the site must be able to get the source it runs.
 export function SourceLink() {
   const t = useT();

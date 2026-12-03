@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, useApi, type Channel } from '../api';
 import { useT } from '../i18n';
 import { platforms } from '../platforms';
-import { ConfirmButton, ErrorText } from '../ui';
+import { ConfirmButton, ErrorText, YouTubeMark } from '../ui';
 
 export function Channels() {
   const t = useT();
@@ -45,7 +45,10 @@ export function Channels() {
             {channel.avatar && <img className="avatar" src={channel.avatar} alt="" />}
             <div className="grow">
               <strong>{channel.name}</strong>
-              <small>{platforms[channel.platform]?.name ?? channel.platform}</small>
+              <small>
+                {channel.platform === 'youtube' && <YouTubeMark channelId={channel.account_id} />}
+                {platforms[channel.platform]?.name ?? channel.platform}
+              </small>
             </div>
             <button className="ghost" onClick={() => connect(channel.platform)}>
               {t('Reconnect', 'Kết nối lại')}

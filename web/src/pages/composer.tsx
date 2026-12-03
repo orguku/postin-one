@@ -4,7 +4,7 @@ import { useT } from '../i18n';
 import { platforms } from '../platforms';
 import type { PlatformUI } from '../platforms/types';
 import { Link, navigate } from '../router';
-import { ConfirmButton, ErrorText, megabytes } from '../ui';
+import { ConfirmButton, ErrorText, megabytes, YouTubeMark } from '../ui';
 import { UploadButton, useUpload } from './media';
 
 const query = () => new URLSearchParams(location.search);
@@ -397,7 +397,10 @@ function ChannelCard(props: {
         <button type="button" className="channel-head" aria-expanded={open && !saved} disabled={saved} onClick={onToggle}>
           <span className="grow">
             <b>{channel.name}</b>
-            <small>{ui.name}</small>
+            <small>
+              {channel.platform === 'youtube' && <YouTubeMark channelId={channel.account_id} />}
+              {ui.name}
+            </small>
           </span>
           <em className={state[0]}>{state[1]}</em>
         </button>

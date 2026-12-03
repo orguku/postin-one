@@ -20,11 +20,13 @@ type channel struct {
 	Platform string `json:"platform"`
 	Name     string `json:"name"`
 	Avatar   string `json:"avatar"`
+	// The platform's own identifier, for links back to the channel.
+	Account string `json:"account_id"`
 }
 
 func (a *App) listChannels(w http.ResponseWriter, r *http.Request, userID int64) error {
 	rows, _ := a.db.Query(r.Context(),
-		`SELECT id, platform, name, avatar FROM channels WHERE user_id = $1 ORDER BY id`, userID)
+		`SELECT id, platform, name, avatar, account_id FROM channels WHERE user_id = $1 ORDER BY id`, userID)
 	channels, err := pgx.CollectRows(rows, pgx.RowToStructByPos[channel])
 	if err != nil {
 		return err

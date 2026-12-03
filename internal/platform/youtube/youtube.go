@@ -231,7 +231,7 @@ func (y *YouTube) Options(ctx context.Context, accessToken string) (json.RawMess
 	if err != nil {
 		return nil, err
 	}
-	return json.Marshal(map[string]string{"name": account.Name})
+	return json.Marshal(map[string]string{"name": account.Name, "id": account.ID})
 }
 
 // Settings are the choices on the upload form. Visibility and the audience

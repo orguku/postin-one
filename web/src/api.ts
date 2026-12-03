@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 export type Me = { id: number; email: string; verified: boolean; used_bytes: number; quota_bytes: number };
-export type Channel = { id: number; platform: string; name: string; avatar: string };
+export type Channel = { id: number; platform: string; name: string; avatar: string; account_id: string };
 export type Media = { id: number; name: string; size: number; duration: number; created_at: string };
 export type Status = 'scheduled' | 'publishing' | 'published' | 'inbox' | 'failed' | 'canceled';
 export type Post = {

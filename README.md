@@ -88,9 +88,9 @@ Xem thiết kế tại `docs/THIET-KE.md`.
 - **YouTube:** mặc định cả project chỉ có **100 lượt `videos.insert` mỗi ngày**, chia cho mọi người dùng. Muốn tăng phải qua audit.
 - **YouTube:** theo lịch sử phiên bản ngày 2/11/2026 và trang `videos.insert`, video từ project chưa xác minh không còn bị ép riêng tư. Tài khoản của người dùng vẫn có thể có mặc định riêng; app chưa đối chiếu chế độ hiển thị thực tế với lựa chọn.
 - **YouTube:** “Published” nghĩa là YouTube đã nhận video. Sau đó video vẫn có thể bị từ chối (trùng lặp, bản quyền) mà app không biết.
-- **YouTube:** chính sách yêu cầu hiển thị nhận diện thương hiệu YouTube ở nơi hiện kênh. **Chưa làm.**
+- **YouTube:** logo YouTube có link về kênh hiện ở trang Kênh và form soạn bài. File `web/public/youtube-icon.png` phải là bản gốc tải từ https://brand.youtube/youtube-icon/.
 - **Facebook:** chưa xử lý mã lỗi `1363037` (tiếp tục từ vị trí server báo), nên mất phản hồi giữa chừng làm hỏng lượt upload; bài không bị đăng.
-- **YouTube:** chưa đọc Branding Guidelines và form audit. Thời hạn 7 ngày của refresh token khi app ở trạng thái Testing chưa kiểm chứng; nếu đúng, kênh sẽ bị coi là thu hồi và bị xoá.
+- **YouTube:** khi màn đồng ý ở chế độ Testing, refresh token hết hạn sau 7 ngày (tài liệu Google), kênh sẽ bị coi là thu hồi và bị gỡ. Chuyển In production trước khi cho người dùng thật kết nối. Các bước ở `docs/YOUTUBE.md`.
 - Thu hồi quyền YouTube áp dụng cho cả tài khoản Google, nên các kênh khác dùng cùng tài khoản đó cũng phải kết nối lại.
 - Upload YouTube gửi một lần, không nối tiếp khi đứt.
 
