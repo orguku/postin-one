@@ -39,15 +39,16 @@ const (
 type Facebook struct {
 	AppID, Secret string
 	HTTP          *http.Client
-	Graph, Video  string // overridden by tests
+	Graph         string // overridden by tests
 	RetryWait     time.Duration
 }
 
 func New(appID, secret string) *Facebook {
 	return &Facebook{
 		AppID: appID, Secret: secret, RetryWait: 2 * time.Second,
-		Graph: "https://graph.facebook.com/" + version, Video: "https://graph-video.facebook.com/" + version,
-		HTTP: &http.Client{Timeout: uploadTimeout},
+		// Meta deprecated graph-video.facebook.com for uploads (Video API overview, read 5/12/2026)
+		Graph: "https://graph.facebook.com/" + version,
+		HTTP:  &http.Client{Timeout: uploadTimeout},
 	}
 }
 
@@ -282,7 +283,7 @@ func (f *Facebook) Validate(ctx context.Context, accessToken string, post platfo
 }
 
 // videos is the Page's own video edge: with a Page token, "me" is the Page.
-func (f *Facebook) videos() string { return f.Video + "/me/videos" }
+func (f *Facebook) videos() string { return f.Graph + "/me/videos" }
 
 type offsets struct {
 	Start string `json:"start_offset"`

@@ -78,7 +78,7 @@ func client(t *testing.T, f *fake) *Facebook {
 	server := httptest.NewServer(f)
 	t.Cleanup(server.Close)
 	c := New("id", "secret")
-	c.Graph, c.Video, c.RetryWait = server.URL, server.URL, 0
+	c.Graph, c.RetryWait = server.URL, 0
 	return c
 }
 
