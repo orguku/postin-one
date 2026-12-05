@@ -87,9 +87,9 @@ export function useLocale() {
 
 // A picture of the video: the browser shows the frame at half a second.
 // ponytail: loads part of each video; make thumbnails on the server if lists grow.
-// Official files only, unchanged. TikTok and Facebook get theirs once the
-// owner downloads them from the brand pages.
-const logos: Record<string, string> = { youtube: '/youtube-icon.png' };
+// Official files only, resized and otherwise unchanged: the TikTok developer
+// logo pack and Meta's secondary Facebook logo, the one meant for Facebook Blue.
+const logos: Record<string, string> = { youtube: '/youtube-icon.png', tiktok: '/brand/tiktok.png', facebook: '/brand/facebook.png' };
 
 // Done videos are deleted after a while; the platform's mark stands in for them.
 export function Thumb({ mediaId, platform = '' }: { mediaId: number | null; platform?: string }) {
