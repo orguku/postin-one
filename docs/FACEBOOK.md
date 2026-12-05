@@ -15,6 +15,8 @@ Nguồn đọc ngày 5/12/2026, liệt kê ở cuối trang. Chủ dự án ch�
 
 ## 1. Tạo app
 
+Đã làm 5/12/2026: App ID `1011708448673657`.
+
 Trên https://developers.facebook.com/apps bằng tài khoản Facebook của chủ dự án:
 
 1. **Create app**: tên `PostIn.one`, email liên hệ là email công việc.
@@ -30,7 +32,7 @@ Trên https://developers.facebook.com/apps bằng tài khoản Facebook của ch
 | Privacy Policy URL | `https://postin.one/privacy` |
 | Terms of Service URL | `https://postin.one/terms` |
 | User data deletion | Instructions URL: `https://postin.one/privacy` (mục Facebook data) |
-| App icon | `docs/brand/icon-1024.png` (không có logo Meta) |
+| App icon | `docs/brand/icon-1024-transparent.png` (Meta từ chối icon nền trắng; không có logo Meta) |
 | Category | Business and pages |
 
 Để app ở chế độ **Development**. Thêm tài khoản Facebook khác (nếu cần) ở App roles → Roles → Testers.
