@@ -4,7 +4,7 @@ import { addDays, dayKey, monday, parseDay } from '../dates';
 import { useT } from '../i18n';
 import { platforms } from '../platforms';
 import { Link, navigate } from '../router';
-import { ConfirmButton, ErrorText, Thumb, useLocale, useStatusName } from '../ui';
+import { ConfirmButton, ErrorText, Thumb, YouTubeMark, useLocale, useStatusName } from '../ui';
 
 type View = 'timeline' | 'week' | 'month';
 
@@ -20,6 +20,16 @@ export function Calendar() {
   const [anchor, setAnchor] = useState(() => chosen ?? new Date());
   const [selected, setSelected] = useState<number>();
   const [problem, setProblem] = useState('');
+  // kept in the address so a reload shows the same platform
+  const [only, setOnly] = useState(() => new URLSearchParams(location.search).get('platform') ?? '');
+  const pick = (value: string) => {
+    const query = new URLSearchParams(location.search);
+    if (value) query.set('platform', value);
+    else query.delete('platform');
+    history.replaceState(null, '', `${location.pathname}${query.size ? `?${query}` : ''}`);
+    setOnly(value);
+    setSelected(undefined);
+  };
   const now = new Date();
 
   const firstOfMonth = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
@@ -31,12 +41,16 @@ export function Calendar() {
     : view === 'timeline' ? addDays(now, futureDays)
     : addDays(view === 'week' ? start : monday(lastOfMonth), 7);
 
-  const { data: posts, error, reload } = useApi<Post[]>(`/posts?from=${start.toISOString()}&to=${end.toISOString()}`, 10000);
+  const { data: all, error, reload } = useApi<Post[]>(`/posts?from=${start.toISOString()}&to=${end.toISOString()}`, 10000);
   const { data: channels } = useApi<Channel[]>('/channels');
+  const find = (id: number | null) => channels?.find((c) => c.id === id);
   const channel = (id: number | null) => {
-    const found = channels?.find((c) => c.id === id);
+    const found = find(id);
     return found ? `${platforms[found.platform]?.name ?? found.platform} · ${found.name}` : t('Removed channel', 'Kênh đã gỡ');
   };
+  // posts of a removed channel have no platform left, so they show under All only
+  const posts = only ? all?.filter((p) => find(p.channel_id)?.platform === only) : all;
+  const connected = [...new Set([...(channels ?? []).map((c) => c.platform), ...(only ? [only] : [])])];
   const post = posts?.find((p) => p.id === selected);
   const move = (step: number) =>
     setAnchor(view === 'week' ? addDays(anchor, 7 * step) : new Date(anchor.getFullYear(), anchor.getMonth() + step, 1));
@@ -54,7 +68,10 @@ export function Calendar() {
   const detail = post && (
     <div className="detail" key={post.id}>
       <div className="grow">
-        <strong>{new Date(post.publish_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })} · {channel(post.channel_id)}</strong>
+        <strong>
+          {new Date(post.publish_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })} · {channel(post.channel_id)}
+          {find(post.channel_id)?.platform === 'youtube' && <YouTubeMark channelId={find(post.channel_id)!.account_id} />}
+        </strong>
         <p>{post.caption || t('No caption', 'Không có nội dung')}</p>
         {post.reason && <ErrorText error={post.reason} />}
         <ErrorText error={problem} />
@@ -105,14 +122,23 @@ export function Calendar() {
             <button className="ghost" aria-label={t('Next', 'Sau')} onClick={() => move(1)}>›</button>
           </>
         )}
+        {connected.length > 1 && (
+          <div className="segments">
+            {['', ...connected].map((value) => (
+              <button key={value} aria-pressed={only === value} onClick={() => pick(value)}>
+                {value ? platforms[value]?.name ?? value : t('All', 'Tất cả')}
+              </button>
+            ))}
+          </div>
+        )}
         {view === 'timeline' && chosen && (
-          <button className="ghost" onClick={() => navigate('/app')}>{t('Show all days', 'Xem tất cả ngày')}</button>
+          <button className="ghost" onClick={() => navigate(only ? `/app?platform=${only}` : '/app')}>{t('Show all days', 'Xem tất cả ngày')}</button>
         )}
       </div>
       <ErrorText error={error} />
 
       {view === 'timeline' ? (
-        posts && <Timeline posts={posts} selected={selected} choose={choose} detail={detail} channel={channel} />
+        posts && <Timeline posts={posts} selected={selected} choose={choose} detail={detail} channel={channel} find={find} />
       ) : (
         <>
           {detail}
@@ -132,8 +158,13 @@ export function Calendar() {
 
 type Shared = { choose: (id: number) => void; channel: (id: number | null) => string };
 
+// a YouTube video is known by its title; the caption becomes its description
+const headline = (post: Post) => (typeof post.settings?.title === 'string' && post.settings.title) || post.caption;
+
 // Today first, then the days ahead, then what is behind, newest first.
-function Timeline({ posts, selected, choose, detail, channel }: Shared & { posts: Post[]; selected?: number; detail: React.ReactNode }) {
+function Timeline({ posts, selected, choose, detail, channel, find }: Shared & {
+  posts: Post[]; selected?: number; detail: React.ReactNode; find: (id: number | null) => Channel | undefined;
+}) {
   const t = useT();
   const locale = useLocale();
   const statusName = useStatusName();
@@ -166,8 +197,15 @@ function Timeline({ posts, selected, choose, detail, channel }: Shared & { posts
                   <button className="entry" aria-expanded={selected === post.id} onClick={() => choose(post.id)}>
                     <Thumb mediaId={post.media_id} />
                     <span className="grow">
-                      <b>{post.caption || t('No caption', 'Không có nội dung')}</b>
-                      <small>{channel(post.channel_id)}</small>
+                      <b>{headline(post) || t('No caption', 'Không có nội dung')}</b>
+                      <small>
+                        {find(post.channel_id) ? (
+                          <>
+                            <span className={`platform ${find(post.channel_id)!.platform}`}>{platforms[find(post.channel_id)!.platform]?.name}</span>
+                            {find(post.channel_id)!.name}
+                          </>
+                        ) : channel(post.channel_id)}
+                      </small>
                     </span>
                     <em>{statusName(post.status)}</em>
                   </button>
@@ -202,7 +240,7 @@ function Grid({ view, start, end, month, posts, choose, channel }: Shared & { vi
             {items.map((item) => (
               <button key={item.id} className={`chip ${item.status}`} onClick={() => choose(item.id)}>
                 <b>{new Date(item.publish_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</b>
-                <span>{item.caption || channel(item.channel_id)}</span>
+                <span>{headline(item) || channel(item.channel_id)}</span>
                 <small>{statusName(item.status)}</small>
               </button>
             ))}
