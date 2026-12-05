@@ -142,7 +142,7 @@ export function Calendar() {
       ) : (
         <>
           {detail}
-          <Grid view={view} start={start} end={end} month={anchor.getMonth()} posts={posts ?? []} choose={choose} channel={channel} />
+          <Grid view={view} start={start} end={end} month={anchor.getMonth()} posts={posts ?? []} choose={choose} channel={channel} find={find} />
         </>
       )}
       {posts?.length === 0 && (
@@ -207,7 +207,7 @@ function Timeline({ posts, selected, choose, detail, channel, find }: Shared & {
                         ) : channel(post.channel_id)}
                       </small>
                     </span>
-                    <em>{statusName(post.status)}</em>
+                    <em>{statusName(post.status, find(post.channel_id)?.platform)}</em>
                   </button>
                   {selected === post.id && detail}
                 </div>
@@ -220,7 +220,9 @@ function Timeline({ posts, selected, choose, detail, channel, find }: Shared & {
   );
 }
 
-function Grid({ view, start, end, month, posts, choose, channel }: Shared & { view: View; start: Date; end: Date; month: number; posts: Post[] }) {
+function Grid({ view, start, end, month, posts, choose, channel, find }: Shared & {
+  view: View; start: Date; end: Date; month: number; posts: Post[]; find: (id: number | null) => Channel | undefined;
+}) {
   const locale = useLocale();
   const statusName = useStatusName();
   const days: Date[] = [];
@@ -241,7 +243,7 @@ function Grid({ view, start, end, month, posts, choose, channel }: Shared & { vi
               <button key={item.id} className={`chip ${item.status}`} onClick={() => choose(item.id)}>
                 <b>{new Date(item.publish_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</b>
                 <span>{headline(item) || channel(item.channel_id)}</span>
-                <small>{statusName(item.status)}</small>
+                <small>{statusName(item.status, find(item.channel_id)?.platform)}</small>
               </button>
             ))}
           </div>

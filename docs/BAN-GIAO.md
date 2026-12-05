@@ -33,6 +33,7 @@ Cập nhật 28/11/2026. Nhánh `main`, remote `origin` = https://github.com/org
 - Bước 1 kết nối: đạt. Gửi `scope` vẫn dùng được, không cần `config_id`. Chủ dự án chọn 4 Page (Ma Ở Nhà, Ma Sợ Người, Làm Lãnh Đạo, MlemStick - AI Sticker Maker), đều có tên, ảnh; token Page lưu hạn năm 2076 (không hết hạn theo thời gian).
 - Bước 3 đăng ngay: đạt. Bài #27 lên Page Ma Sợ Người sau 18 giây, chế độ Công khai. Video dọc tải qua `/me/videos` tự hiện trong tab Reels của Page.
 - Chưa xác nhận người không có vai trò trong app có thấy bài không (app đang ở Development).
+- Thêm ô "Lưu nháp, không đăng" (`published=false`), chưa deploy, chưa thử thật.
 
 **Lịch đăng (5/12/2026, đã deploy):** lọc theo nền tảng (All / TikTok / YouTube / Facebook, lưu ở `?platform=`), nhãn nền tảng trên mỗi bài, bài YouTube hiện tiêu đề. Bài đã mất video hiện logo nền tảng trên màu thương hiệu. File logo chính thức, chỉ thu nhỏ: `web/public/brand/tiktok.png` (`TikTok_Icon_Black_Circle` từ Logo Pack ở developers.tiktok.com/doc/getting-started-design-guidelines) và `web/public/brand/facebook.png` (`Facebook_Logo_Secondary` từ meta.com/brand/resources/facebook/logo, bản dành cho nền xanh `#0866FF`, chừa khoảng trống bằng nửa chiều rộng logo). Chủ dự án tải hai gói này 5/12/2026.
 

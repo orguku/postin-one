@@ -248,7 +248,12 @@ func (f *Facebook) Options(ctx context.Context, accessToken string) (json.RawMes
 
 type Settings struct {
 	Title string `json:"title"`
+	// Draft keeps the video unpublished on the Page, for its admins to post later.
+	Draft bool `json:"draft"`
 }
+
+// a draft is marked in the reference, so the status knows what "done" means
+const draftMark = " draft"
 
 func parse(raw json.RawMessage) (Settings, error) {
 	var s Settings
@@ -302,12 +307,16 @@ func (o offsets) bytes(size int64) (int64, int64, error) {
 // Start opens a chunked upload. It returns the video id before any content is
 // sent; nothing is published until the finish call.
 func (f *Facebook) Start(ctx context.Context, accessToken string, post platform.Post) (string, string, error) {
+	s, err := parse(post.Settings)
+	if err != nil {
+		return "", "", err
+	}
 	var out struct {
 		offsets
 		Session string `json:"upload_session_id"`
 		Video   string `json:"video_id"`
 	}
-	err := f.post(ctx, f.videos(), accessToken, url.Values{
+	err = f.post(ctx, f.videos(), accessToken, url.Values{
 		"upload_phase": {"start"}, "file_size": {strconv.FormatInt(post.Media.Size, 10)},
 	}, &out)
 	if err != nil {
@@ -316,7 +325,11 @@ func (f *Facebook) Start(ctx context.Context, accessToken string, post platform.
 	if out.Session == "" || out.Video == "" {
 		return "", "", errors.New("facebook: start returned no session")
 	}
-	return out.Video, out.Session + " " + out.Start + " " + out.End, nil
+	ref := out.Video
+	if s.Draft {
+		ref += draftMark
+	}
+	return ref, out.Session + " " + out.Start + " " + out.End, nil
 }
 
 func (f *Facebook) transfer(ctx context.Context, accessToken, session string, file io.ReaderAt, start, end int64) (offsets, error) {
@@ -398,6 +411,9 @@ func (f *Facebook) Upload(ctx context.Context, accessToken, uploadURL string, po
 	if s.Title != "" {
 		form.Set("title", s.Title)
 	}
+	if s.Draft {
+		form.Set("published", "false")
+	}
 	return f.post(ctx, f.videos(), accessToken, form, nil)
 }
 
@@ -411,13 +427,17 @@ func (f *Facebook) Status(ctx context.Context, accessToken, ref string) (platfor
 			} `json:"publishing_phase"`
 		} `json:"status"`
 	}
-	if err := f.get(ctx, f.Graph+"/"+url.PathEscape(ref)+"?fields=status", accessToken, &out); err != nil {
+	id, draft := strings.CutSuffix(ref, draftMark)
+	if err := f.get(ctx, f.Graph+"/"+url.PathEscape(id)+"?fields=status", accessToken, &out); err != nil {
 		return platform.Status{}, err
 	}
 	phase := out.Status.Publishing
 	switch {
 	case out.Status.Video == "error" || phase.Status == "error" || phase.Publish == "error":
 		return platform.Status{State: platform.Failed, Reason: "Facebook could not process or publish the video"}, nil
+	// a draft is done once Facebook has processed it; an admin posts it later
+	case draft && out.Status.Video == "ready":
+		return platform.Status{State: platform.Delivered}, nil
 	// Published needs positive evidence. Meta's guides show both spellings.
 	case out.Status.Video == "ready" && phase.Publish != "draft" && phase.Publish != "scheduled" &&
 		(phase.Status == "complete" || phase.Status == "completed" || phase.Publish == "published"):

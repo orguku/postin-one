@@ -70,12 +70,13 @@ export function ConfirmButton({ label, confirm, onConfirm }: { label: string; co
 
 export function useStatusName() {
   const t = useT();
-  return (status: Status) =>
+  // a Facebook "delivered" post is a draft left on the Page, not an inbox item
+  return (status: Status, platform?: string) =>
     ({
       scheduled: t('Waiting', 'Đang chờ'),
       publishing: t('Posting', 'Đang đăng'),
       published: t('Published', 'Đã đăng'),
-      inbox: t('Sent to inbox', 'Đã vào hộp thư'),
+      inbox: platform === 'facebook' ? t('Draft saved', 'Đã lưu nháp') : t('Sent to inbox', 'Đã vào hộp thư'),
       failed: t('Failed', 'Lỗi'),
       canceled: t('Canceled', 'Đã huỷ'),
     })[status];
