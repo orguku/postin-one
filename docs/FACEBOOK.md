@@ -9,7 +9,7 @@ Nguồn đọc ngày 5/12/2026, liệt kê ở cuối trang. Chủ dự án ch�
 - **Standard Access**: chỉ người có vai trò trong app dùng được. **Advanced Access** (cho mọi người): cần App Review **và** Business Verification (bắt buộc từ 1/2/2023). Không còn thấy đường xác minh cho cá nhân trong tài liệu hiện hành.
 - Host `graph-video.facebook.com` đã bị Meta ngừng khuyến nghị cho upload; code dùng `graph.facebook.com` từ 5/12/2026.
 - Luồng upload `upload_phase=start/transfer/finish` vẫn có trong trang tham chiếu `/page/videos`, nhưng hướng dẫn mới chỉ mô tả Resumable Upload API (`/{app-id}/uploads`, cần User token mà app không giữ). Thử thật trước; chỉ đổi luồng nếu luồng cũ lỗi.
-- `finish` đăng bài ngay (`published` mặc định `true`). Ô "Lưu nháp, không đăng" gửi `published=false`: video thành bản nháp chỉ quản trị viên Trang thấy; app coi là xong khi `video_status` là `ready` (trạng thái "Đã lưu nháp", dùng chung trạng thái `inbox` của TikTok). Reference của bài nháp có đuôi ` draft`. Giới hạn theo mã lỗi của Video API: tối đa 2 GB, 40 phút.
+- `finish` đăng bài ngay (`published` mặc định `true`). `published=false` chỉ tạo video ẩn, không thành bản nháp trong Business Suite (thử 5/12/2026), nên app không dùng. Giới hạn theo mã lỗi của Video API: tối đa 2 GB, 40 phút.
 - Page token lấy từ long-lived user token không hết hạn theo thời gian, nhưng vẫn có thể bị vô hiệu (đổi mật khẩu, gỡ app, mất quyền trên Page).
 - Meta khuyên dùng Facebook Login for Business với `config_id`. Code đang gửi `scope`; nếu hộp thoại báo lỗi thì phải tạo configuration và đổi sang `config_id`.
 
@@ -68,8 +68,7 @@ Dùng một Page của chủ dự án. Video đăng thử là **công khai** tr�
 6. [ ] Khởi động lại app khi đang upload: không tạo hai video.
 7. [ ] Disconnect: kênh biến mất. Sau đó gỡ PostIn.one ở Facebook → Settings → Business Integrations.
 8. [ ] Gỡ app trong Facebook khi kênh còn kết nối: lần kiểm tra kế tiếp gỡ kênh (mã 190/458).
-9. [ ] Lưu nháp: bài thành "Đã lưu nháp", không hiện công khai trên Page, có trong Meta Business Suite để đăng sau.
-10. [ ] Ghi lại trạng thái `status` thật Meta trả về (để đối chiếu `Status()` trong code).
+9. [ ] Ghi lại trạng thái `status` thật Meta trả về (để đối chiếu `Status()` trong code).
 
 ## 4. App Review và Business Verification (hoãn)
 

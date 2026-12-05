@@ -69,7 +69,7 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.received += string(chunk)
 		w.Write([]byte(`{` + next(len(f.received)) + `}`))
 	case "finish":
-		f.finished = append(f.finished, r.FormValue("description")+"|"+r.FormValue("title")+"|"+r.FormValue("published"))
+		f.finished = append(f.finished, r.FormValue("description")+"|"+r.FormValue("title"))
 		w.Write([]byte(`{"success":true}`))
 	}
 }
@@ -100,33 +100,8 @@ func TestUploadThenFinish(t *testing.T) {
 	if err := c.Upload(context.Background(), "page-token", upload, video("hello")); err != nil {
 		t.Fatal(err)
 	}
-	if f.received != content || len(f.finished) != 1 || f.finished[0] != "hello|T|" {
+	if f.received != content || len(f.finished) != 1 || f.finished[0] != "hello|T" {
 		t.Fatal(f.received, f.finished)
-	}
-}
-
-// A draft is sent unpublished and is done once Facebook has processed it.
-func TestDraft(t *testing.T) {
-	f := &fake{}
-	c := client(t, f)
-	post := video("hi")
-	post.Settings = []byte(`{"title":"T","draft":true}`)
-	ref, upload, err := c.Start(context.Background(), "page-token", post)
-	if err != nil || ref != "v1 draft" {
-		t.Fatal(ref, err)
-	}
-	if err := c.Upload(context.Background(), "page-token", upload, post); err != nil || f.finished[0] != "hi|T|false" {
-		t.Fatal(err, f.finished)
-	}
-	for body, want := range map[string]platform.State{
-		`{"status":{"video_status":"processing"}}`:                                          platform.Pending,
-		`{"status":{"video_status":"ready","publishing_phase":{"publish_status":"draft"}}}`: platform.Delivered,
-		`{"status":{"video_status":"error"}}`:                                               platform.Failed,
-	} {
-		c := client(t, &fake{fail: func(string, int) (int, string) { return 200, body }})
-		if got, err := c.Status(context.Background(), "page-token", ref); err != nil || got.State != want {
-			t.Error(body, got, err)
-		}
 	}
 }
 
