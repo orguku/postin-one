@@ -52,8 +52,9 @@ func (y *YouTube) AuthURL(state, redirectURI string) string {
 	return "https://accounts.google.com/o/oauth2/v2/auth?" + url.Values{
 		"client_id": {y.ClientID}, "redirect_uri": {redirectURI}, "state": {state}, "response_type": {"code"},
 		"scope": {scopeUpload + " " + scopeRead},
-		// offline and consent: a refresh token is needed to post later
-		"access_type": {"offline"}, "prompt": {"consent"},
+		// offline and consent: a refresh token is needed to post later.
+		// select_account: people with several Google accounts pick the right one.
+		"access_type": {"offline"}, "prompt": {"select_account consent"},
 	}.Encode()
 }
 
