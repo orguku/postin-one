@@ -147,6 +147,11 @@ li.published .entry em, li.inbox .entry em { background: var(--ok-soft); color: 
 li.failed .entry em { background: var(--accent-soft); color: var(--danger); }
 li.publishing .entry em { background: #fdf1dc; color: #8a5300; }
 .thumb { width: 44px; height: 62px; flex: none; border-radius: 10px; object-fit: cover; background: linear-gradient(160deg, #f4c6b4, #c2603a); pointer-events: none; }
+span.thumb { display: grid; place-items: center; }
+span.thumb img { width: 28px; height: auto; }
+span.thumb.youtube { background: #fff; border: 1px solid var(--line); }
+span.thumb.tiktok { background: #000; }
+span.thumb.facebook { background: #0866ff; }
 .detail { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; background: var(--ground); border-radius: 16px; padding: 14px 18px; margin: 4px 0 12px; }
 .detail p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .confirm { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.9rem; }

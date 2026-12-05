@@ -195,7 +195,7 @@ function Timeline({ posts, selected, choose, detail, channel, find }: Shared & {
                 <span className="dot" />
                 <div className="grow">
                   <button className="entry" aria-expanded={selected === post.id} onClick={() => choose(post.id)}>
-                    <Thumb mediaId={post.media_id} />
+                    <Thumb mediaId={post.media_id} platform={find(post.channel_id)?.platform} />
                     <span className="grow">
                       <b>{headline(post) || t('No caption', 'Không có nội dung')}</b>
                       <small>

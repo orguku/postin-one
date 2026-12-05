@@ -87,8 +87,19 @@ export function useLocale() {
 
 // A picture of the video: the browser shows the frame at half a second.
 // ponytail: loads part of each video; make thumbnails on the server if lists grow.
-export function Thumb({ mediaId }: { mediaId: number | null }) {
-  if (!mediaId) return <span className="thumb" aria-hidden="true" />;
+// Official files only, unchanged. TikTok and Facebook get theirs once the
+// owner downloads them from the brand pages.
+const logos: Record<string, string> = { youtube: '/youtube-icon.png' };
+
+// Done videos are deleted after a while; the platform's mark stands in for them.
+export function Thumb({ mediaId, platform = '' }: { mediaId: number | null; platform?: string }) {
+  if (!mediaId) {
+    return (
+      <span className={`thumb ${platform}`} aria-hidden="true">
+        {logos[platform] && <img src={logos[platform]} alt="" />}
+      </span>
+    );
+  }
   return <video className="thumb" src={`/api/media/${mediaId}/file#t=0.5`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden="true" />;
 }
 
