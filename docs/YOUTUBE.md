@@ -1,6 +1,6 @@
 # YouTube: Google Cloud, thử thật, video demo, xác minh
 
-Nguồn đọc ngày 3/12/2026, liệt kê ở cuối trang. Project Google Cloud thuộc **email công việc** của chủ dự án (chủ dự án chọn 3/12/2026). Thử thật ngày 3/12/2026 với kênh Spunki Battle: bước 1 đến 9 đạt, kết quả ở `docs/BAN-GIAO.md`.
+Nguồn đọc ngày 3/12/2026, liệt kê ở cuối trang. Project Google Cloud thuộc **email công việc** của chủ dự án (chủ dự án chọn 3/12/2026). Thử thật ngày 3/12/2026 với kênh Spunki Battle: bước 1 đến 9 đạt, kết quả ở `docs/BAN-GIAO.md`. Đã chuyển In production và nộp xác minh 5/12/2026 (video https://youtu.be/HCxFp3b3FdY); trạng thái ở `docs/BAN-GIAO.md`.
 
 ## Điều cần biết trước
 
@@ -104,7 +104,14 @@ Yêu cầu của Google:
 | 6 | Mở YouTube Studio | Video vừa đăng, đúng tiêu đề và Private |
 | 7 | Channels → Disconnect | Kênh biến mất |
 
-Mẫu giải thích scope:
+Kinh nghiệm lần quay 5/12/2026:
+
+- Quay trong cửa sổ Guest của Chrome, chỉ đăng nhập tài khoản dùng để thử, để màn chọn tài khoản không lộ email khác.
+- Màn Google phải là tiếng Anh. Lần quay đầu ra tiếng Việt vì Chrome và tài khoản Google đặt tiếng Việt.
+- Khi chỉ có một tài khoản, Google từng nhảy thẳng sang `signin/oauth/delegation`, link có `client_id` nằm sau đoạn `part=` rất dài nên không thấy được. `prompt=select_account consent` buộc Google hiện "Choose an account", link `accountchooser?access_type=offline&client_id=...` có `client_id` gần đầu.
+- Google nhận file `.webm` quay bằng GNOME, không cần chuyển sang MP4.
+
+Mẫu giải thích scope (bản đã nộp, ghép thành một đoạn, 632/1000 ký tự):
 
 > PostIn.one (https://postin.one) is a web app where creators upload a video once and schedule it to their own YouTube channel.
 > - youtube.upload: when the user schedules a post, we upload that video to their channel with the title, description, visibility, made-for-kids and altered-content choices they made. We do not edit or delete existing videos. A narrower scope does not exist for uploading.
