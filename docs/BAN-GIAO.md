@@ -1,6 +1,12 @@
 # Bàn giao
 
-Cập nhật 28/11/2026. Nhánh `main`, remote `origin` = https://github.com/orguku/postin-one (public, tạo bằng `gh` của tài khoản `orguku`).
+Cập nhật 8/12/2026. Nhánh `main`, remote `origin` = https://github.com/orguku/postin-one (public, tạo bằng `gh` của tài khoản `orguku`).
+
+**Trạng thái xét duyệt (kiểm tra 8/12/2026 trên trang quản lý từng nền tảng):**
+- TikTok: vẫn "In review" từ 28/11/2026, trang app báo có thể chậm vì nhiều đơn. Mục Review comments chưa có nhận xét nào.
+- Google (YouTube): Branding đã xác minh; Data access "under review". Homepage và Branding guidelines đạt 5/12/2026, đang xét Privacy policy, còn App functionality, Appropriate data access, Request minimum scopes. Trang ghi thư đầu tiên của Trust and Safety đến trong 3–5 ngày, cả quá trình có thể tới 4–6 tuần (lâu hơn mức 10 ngày ghi bên dưới).
+- **Google chờ trả lời:** thư "[Action Needed] Your Google APIs Verification Request" đến email công việc 03:29 ngày 8/12/2026, là checklist tự động, không nêu lỗi cụ thể. Phải trả lời thư (hoặc cập nhật đơn trên Cloud Console) thì Google mới xét tiếp. **Chưa trả lời.** Đã đối chiếu: scope trong code khớp Console, video demo còn mở được, Privacy đang chạy có đoạn Google và Limited Use. Privacy đã thêm mục "How we protect data" và đoạn chia sẻ dữ liệu Google (8/12/2026). Còn thiếu: tài khoản thử cho reviewer (app có đăng nhập riêng và bắt xác minh email), chủ dự án tự đặt mật khẩu rồi gửi thư.
+- Meta (Facebook): chưa nộp App Review (đang hoãn), app "Chưa đăng", không có cảnh báo hay việc cần làm.
 
 **Đang chạy:** https://postin.one trên VPS OVH, commit `89aae8e` (đã push, deploy 28/11/2026), chứng chỉ Let's Encrypt qua Caddy. Lịch sử public bắt đầu từ một commit gốc mới, tác giả `Nguyễn Hồng Việt <hongviet.congviec@gmail.com>` (chủ dự án chọn để không lộ email icloud). Lịch sử cũ chỉ còn ở nhánh local `history-private`: **không push nhánh này**. Repo này đặt `user.email` local là email công việc.
 

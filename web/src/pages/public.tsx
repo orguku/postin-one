@@ -106,12 +106,12 @@ export function Landing() {
 
 type Section = [heading: string, ...paragraphs: ReactNode[]];
 
-function Legal({ title, sections }: { title: string; sections: Section[] }) {
+function Legal({ title, updated, sections }: { title: string; updated: string; sections: Section[] }) {
   const t = useT();
   return (
     <article>
       <h1>{title}</h1>
-      <small>{t('Last updated: 28 November 2026', 'Cập nhật: 28/11/2026')}</small>
+      <small>{updated}</small>
       {sections.map(([heading, ...paragraphs]) => (
         <section key={heading}>
           <h2>{heading}</h2>
@@ -132,6 +132,7 @@ export function Privacy() {
   return (
     <Legal
       title={t('Privacy Policy', 'Chính sách quyền riêng tư')}
+      updated={t('Last updated: 8 December 2026', 'Cập nhật: 08/12/2026')}
       sections={[
         [t('Who we are', 'Chúng tôi là ai'), t(`PostIn.one is operated by ${operator}. For any privacy question or request, write to ${email}.`, `PostIn.one do ${operator} vận hành. Mọi câu hỏi hoặc yêu cầu về quyền riêng tư, hãy gửi tới ${email}.`)],
         [
@@ -165,6 +166,7 @@ export function Privacy() {
           </>,
           t('youtube.readonly: the identifier, name and picture address of your channel, to show which channel is connected. youtube.upload: permission to upload the videos you prepare, with their title, description, visibility, made-for-kids and synthetic content declarations. We store these channel details and the access and refresh tokens, encrypted. We do not read your other videos or your viewers.', 'youtube.readonly: mã, tên và địa chỉ ảnh kênh của bạn, để hiển thị kênh đang kết nối. youtube.upload: quyền tải lên video bạn chuẩn bị, kèm tiêu đề, mô tả, chế độ hiển thị, khai báo dành cho trẻ em và nội dung tổng hợp. Chúng tôi lưu thông tin kênh này cùng access token và refresh token đã mã hoá. Chúng tôi không đọc các video khác hay dữ liệu người xem của bạn.'),
           t("PostIn.one's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. We do not sell it, use it for advertising, or let people read it except as that policy allows.", 'Việc PostIn.one sử dụng thông tin nhận từ Google API tuân theo Google API Services User Data Policy, gồm cả yêu cầu Limited Use. Chúng tôi không bán, không dùng cho quảng cáo, và không để người khác đọc, trừ trường hợp chính sách đó cho phép.'),
+          t('We use Google user data only to show the connected channel, to upload the videos you ask us to upload and to keep that connection working. We do not use it to develop or train AI models. It is processed by the provider that hosts our servers and kept in encrypted backups by our storage provider. If an upload fails, the email about it can include the error message from YouTube and passes through our email provider. Otherwise we share it only with Google itself, or when the law requires it.', 'Chúng tôi chỉ dùng dữ liệu người dùng Google để hiển thị kênh đã kết nối, tải lên video bạn yêu cầu và duy trì kết nối đó. Chúng tôi không dùng dữ liệu này để phát triển hay huấn luyện mô hình AI. Dữ liệu được nhà cung cấp máy chủ xử lý, và nằm trong bản sao lưu đã mã hoá ở nhà cung cấp lưu trữ. Nếu tải lên bị lỗi, thư báo lỗi có thể chứa thông báo lỗi của YouTube và đi qua nhà cung cấp email. Ngoài ra, chúng tôi chỉ chia sẻ với chính Google, hoặc khi pháp luật yêu cầu.'),
           <>
             {t('Disconnecting the channel deletes this data at once and asks Google to revoke our access, unless another connection to the same channel in PostIn.one still uses it. Error messages received from a platform stay in your post history until you delete your account. You can also revoke access at ', 'Ngắt kết nối kênh sẽ xoá ngay dữ liệu này và yêu cầu Google thu hồi quyền truy cập, trừ khi một kết nối khác tới cùng kênh đó trong PostIn.one vẫn đang dùng. Thông báo lỗi nhận từ nền tảng vẫn nằm trong lịch sử bài đăng đến khi bạn xoá tài khoản. Bạn cũng có thể thu hồi quyền tại ')}
             <External href="https://security.google.com/settings/security/permissions">{t('Google security settings', 'cài đặt bảo mật Google')}</External>
@@ -175,6 +177,11 @@ export function Privacy() {
           t('Who receives data', 'Ai nhận dữ liệu'),
           t('We send email to confirm your address, to reset your password and to tell you that a post failed, including the reason. The email delivery provider processes your address and these messages.', 'Chúng tôi gửi email để xác minh địa chỉ, đặt lại mật khẩu và báo bài đăng bị lỗi kèm lý do. Nhà cung cấp dịch vụ email xử lý địa chỉ của bạn và các thư này.'),
           t('Each platform you connect (TikTok, Facebook or YouTube) receives the video, text and settings you ask us to send to it, and the codes and requests needed to connect, check and revoke access, under its own privacy policy. Your browser loads profile pictures directly from those platforms, which then see your network address. The provider that hosts our servers processes data in order to run them. A separate storage provider keeps our encrypted backups and cannot read them. We may disclose information when the law requires it. We do not sell personal information. The site uses no analytics or advertising trackers.', 'Mỗi nền tảng bạn kết nối (TikTok, Facebook hoặc YouTube) nhận video, nội dung và cài đặt bạn yêu cầu gửi đến đó, cùng mã và yêu cầu cần để kết nối, kiểm tra và thu hồi quyền, theo chính sách riêng của họ. Trình duyệt của bạn tải ảnh đại diện trực tiếp từ các nền tảng đó, nên họ thấy địa chỉ mạng của bạn. Nhà cung cấp máy chủ xử lý dữ liệu để vận hành máy chủ. Một nhà cung cấp lưu trữ khác giữ bản sao lưu đã mã hoá và không đọc được chúng. Chúng tôi có thể cung cấp thông tin khi pháp luật yêu cầu. Chúng tôi không bán thông tin cá nhân. Trang không dùng công cụ theo dõi phân tích hay quảng cáo.'),
+        ],
+        [
+          t('How we protect data', 'Cách chúng tôi bảo vệ dữ liệu'),
+          t('Connections between your browser and PostIn.one, and between PostIn.one and the platforms, use HTTPS. Access and refresh tokens from Google, TikTok and Facebook are encrypted with AES-256-GCM before they are stored. The key is kept outside the database and its backups. Passwords and sign-in session codes are stored only as hashes.', 'Kết nối giữa trình duyệt của bạn với PostIn.one, và giữa PostIn.one với các nền tảng, dùng HTTPS. Access token và refresh token của Google, TikTok và Facebook được mã hoá bằng AES-256-GCM trước khi lưu. Khoá mã hoá nằm ngoài database và bản sao lưu. Mật khẩu và mã phiên đăng nhập chỉ được lưu ở dạng hash.'),
+          t('Each account can reach only its own channels, videos and posts. The database is not reachable from the internet. Our server is protected by a firewall, accepts administrator sign-in only with a cryptographic key and installs security updates automatically. No system is completely secure; if you find a security problem, please write to us.', 'Mỗi tài khoản chỉ truy cập được kênh, video và bài đăng của mình. Database không truy cập được từ internet. Máy chủ có tường lửa, chỉ cho quản trị viên đăng nhập bằng khoá mật mã và tự cài bản cập nhật bảo mật. Không hệ thống nào an toàn tuyệt đối; nếu bạn phát hiện vấn đề bảo mật, hãy gửi email cho chúng tôi.'),
         ],
         [t('Cookies and browser storage', 'Cookie và bộ nhớ trình duyệt'), t('One cookie keeps you signed in for up to 30 days. Your browser also stores the interface language.', 'Một cookie giữ đăng nhập tối đa 30 ngày. Trình duyệt cũng lưu ngôn ngữ giao diện.')],
         [
@@ -196,6 +203,7 @@ export function Terms() {
   return (
     <Legal
       title={t('Terms of Service', 'Điều khoản dịch vụ')}
+      updated={t('Last updated: 28 November 2026', 'Cập nhật: 28/11/2026')}
       sections={[
         [t('Agreement', 'Thoả thuận'), t(`PostIn.one is operated by ${operator}. By creating an account or using the service you agree to these terms and to the Privacy Policy.`, `PostIn.one do ${operator} vận hành. Khi tạo tài khoản hoặc sử dụng dịch vụ, bạn đồng ý với điều khoản này và Chính sách quyền riêng tư.`)],
         [t('The service', 'Dịch vụ'), t('PostIn.one lets you upload, preview, schedule and publish videos to social accounts you connect. Features depend on what each platform allows and can change.', 'PostIn.one cho phép tải lên, xem trước, lên lịch và đăng video lên tài khoản mạng xã hội bạn kết nối. Tính năng phụ thuộc vào quy định của từng nền tảng và có thể thay đổi.')],
