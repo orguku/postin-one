@@ -16,14 +16,35 @@ import { Brand, SourceLink } from './ui';
 export function App() {
   const address = usePath();
   const path = address.split('?')[0];
+  const t = useT();
+  // the English titles match the ones the server sends: internal/app/web.go
+  const titles: Record<string, string> = {
+    '/': t('PostIn.one - Schedule videos for TikTok, Facebook and YouTube', 'PostIn.one - Lên lịch video TikTok, Facebook và YouTube'),
+    '/register': t('Create a free account - PostIn.one', 'Tạo tài khoản miễn phí - PostIn.one'),
+    '/login': t('Sign in - PostIn.one', 'Đăng nhập - PostIn.one'),
+    '/privacy': t('Privacy Policy - PostIn.one', 'Chính sách quyền riêng tư - PostIn.one'),
+    '/terms': t('Terms of Service - PostIn.one', 'Điều khoản dịch vụ - PostIn.one'),
+  };
+  const title = titles[path] ?? 'PostIn.one';
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
   if (path === '/privacy') return <PublicPage><Privacy /></PublicPage>;
   if (path === '/terms') return <PublicPage><Terms /></PublicPage>;
   if (path === '/login' || path === '/register') return <Auth key={path} register={path === '/register'} />;
   if (path === '/forgot') return <Forgot />;
   if (path === '/reset') return <Reset key={location.hash} />;
   if (path === '/verify') return <Verify key={location.hash} />;
-  if (path.startsWith('/app')) return <SignedIn path={path} address={address} />;
-  return <PublicPage><Landing /></PublicPage>;
+  if (path === '/app' || path.startsWith('/app/')) return <SignedIn path={path} address={address} />;
+  if (path === '/') return <PublicPage><Landing /></PublicPage>;
+  return (
+    <PublicPage>
+      <article>
+        <h1>{t('Page not found', 'Không tìm thấy trang')}</h1>
+        <p><Link href="/">{t('Go to the home page', 'Về trang chủ')}</Link></p>
+      </article>
+    </PublicPage>
+  );
 }
 
 function SignedIn({ path, address }: { path: string; address: string }) {

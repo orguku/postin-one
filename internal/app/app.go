@@ -10,11 +10,8 @@ import (
 	"maps"
 	"net/http"
 	"os"
-	"path"
-	"path/filepath"
 	"slices"
 	"strconv"
-	"strings"
 	"sync"
 	"time"
 
@@ -86,7 +83,7 @@ func (a *App) Handler() http.Handler {
 
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) { fail(w, errNotFound) })
 	if a.cfg.WebDir != "" {
-		mux.Handle("/", web(a.cfg.WebDir))
+		mux.Handle("/", web(a.cfg.WebDir, a.cfg.BaseURL))
 	}
 
 	mux.Handle("GET /api/platforms", a.user(a.listPlatforms))
@@ -121,34 +118,6 @@ func secureHeaders(next http.Handler) http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
 		next.ServeHTTP(w, r)
-	})
-}
-
-// web serves the built frontend; any path that is not a file gets the app, which
-// routes it in the browser.
-func web(dir string) http.Handler {
-	files := http.FileServer(http.Dir(dir))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-			return
-		}
-		info, err := os.Stat(filepath.Join(dir, filepath.FromSlash(path.Clean("/"+r.URL.Path))))
-		// build files carry a hash in their name; the page that names them does not
-		if strings.HasPrefix(r.URL.Path, "/assets/") {
-			if err != nil || info.IsDir() {
-				http.NotFound(w, r)
-				return
-			}
-			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-		} else {
-			w.Header().Set("Cache-Control", "no-cache")
-		}
-		if err != nil || info.IsDir() {
-			http.ServeFile(w, r, filepath.Join(dir, "index.html"))
-			return
-		}
-		files.ServeHTTP(w, r)
 	})
 }
 

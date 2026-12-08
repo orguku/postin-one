@@ -631,7 +631,7 @@ func TestEditWaitingPostAndServeWeb(t *testing.T) {
 	os.WriteFile(filepath.Join(filepath.Dir(dir), "outside"), []byte("secret"), 0o600)
 	for _, p := range []string{"/", "/privacy", "/app/calendar", "/../outside"} {
 		w := httptest.NewRecorder()
-		web(dir).ServeHTTP(w, httptest.NewRequest("GET", "http://x"+p, nil))
+		web(dir, "http://x").ServeHTTP(w, httptest.NewRequest("GET", "http://x"+p, nil))
 		if strings.Contains(w.Body.String(), "secret") {
 			t.Fatal("served a file outside the web directory")
 		}
