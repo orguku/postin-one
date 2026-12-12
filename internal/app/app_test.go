@@ -835,6 +835,69 @@ func TestOneAuthorizationCanAddSeveralAccounts(t *testing.T) {
 	}
 }
 
+// A shared link is finished by someone else, in a browser with no session, and
+// adds the channel to the account that made the link, once.
+func TestSharedConnectionLink(t *testing.T) {
+	e := setup(t)
+	alice, bob := e.client("a@example.test"), e.client("b@example.test")
+	stranger := &client{e, &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	finish := func(c *client, state string) string {
+		t.Helper()
+		res, err := c.http.Get(e.server.URL + "/api/oauth/callback/fake?code=x&state=" + state)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		_, page, _ := strings.Cut(res.Header.Get("Location"), e.server.URL)
+		return page
+	}
+	state := func(c *client, path string) string {
+		t.Helper()
+		var link struct{ URL, Link string }
+		c.want(200, "POST", path, nil, &link)
+		_, s, _ := strings.Cut(link.URL, "state=")
+		return s
+	}
+
+	// a link for this browser only works for its own user
+	own := state(alice, "/api/channels/connect/fake")
+	stranger.want(404, "GET", "/api/connect/"+own, nil, nil)
+	if page := finish(stranger, own); page != "/connect?connect=error" {
+		t.Fatal(page)
+	}
+	if page := finish(bob, own); page != "/app/channels?connect=error" || e.count(`SELECT count(*) FROM channels`) != 0 {
+		t.Fatal("another user finished a link that was not shared", page)
+	}
+
+	var link struct{ URL, Link string }
+	alice.want(200, "POST", "/api/channels/connect/fake?share=1", nil, &link)
+	shared, ok := strings.CutPrefix(link.Link, e.server.URL+"/connect#")
+	if !ok || !strings.HasSuffix(link.URL, shared) {
+		t.Fatal(link)
+	}
+	var info struct{ Platform, Owner, URL string }
+	stranger.want(200, "GET", "/api/connect/"+shared, nil, &info)
+	if info.Platform != "fake" || info.Owner != "a@example.test" || info.URL != link.URL {
+		t.Fatal(info)
+	}
+	if page := finish(stranger, shared); page != "/connect?connect=ok" ||
+		e.count(`SELECT count(*) FROM channels c JOIN users u ON u.id = c.user_id WHERE u.email = 'a@example.test'`) != 1 {
+		t.Fatal("the channel did not join the account that shared the link", page)
+	}
+	if page := finish(stranger, shared); page != "/connect?connect=error" {
+		t.Fatal("a shared link worked twice", page)
+	}
+	stranger.want(404, "GET", "/api/connect/"+shared, nil, nil)
+
+	// the owner opening their own shared link goes back to the app
+	if page := finish(alice, state(alice, "/api/channels/connect/fake?share=1")); page != "/app/channels?connect=ok" {
+		t.Fatal(page)
+	}
+	expired := state(alice, "/api/channels/connect/fake?share=1")
+	e.exec(`UPDATE oauth_states SET expires_at = now() - interval '1 second'`)
+	stranger.want(404, "GET", "/api/connect/"+expired, nil, nil)
+}
+
 // Only proof of revocation deletes a channel; a doubtful failure never does.
 func TestRevokedAccessIsDeleted(t *testing.T) {
 	e := setup(t)

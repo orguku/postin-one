@@ -82,3 +82,5 @@ CREATE TABLE IF NOT EXISTS email_tokens (
 ALTER TABLE channels ADD COLUMN IF NOT EXISTS checked_at timestamptz NOT NULL DEFAULT now();
 -- the last time the platform really confirmed access; checked_at is only the schedule
 ALTER TABLE channels ADD COLUMN IF NOT EXISTS confirmed_at timestamptz NOT NULL DEFAULT now();
+-- A shared link may be finished in a browser that is not signed in.
+ALTER TABLE oauth_states ADD COLUMN IF NOT EXISTS shared boolean NOT NULL DEFAULT false;

@@ -46,19 +46,55 @@ func (a *App) platform(name string) (platform.Platform, error) {
 	return nil, errNotFound
 }
 
+// shareLife is how long a connection link made to be sent to someone else
+// stays usable. The link works once.
+const shareLife = 24 * time.Hour
+
+// connect starts a connection in this browser, or with ?share=1 makes a link
+// that whoever opens it can finish with their own account, signed in or not.
 func (a *App) connect(w http.ResponseWriter, r *http.Request, userID int64) error {
 	p, err := a.platform(r.PathValue("platform"))
 	if err != nil {
 		return err
 	}
+	shared := r.URL.Query().Get("share") == "1"
+	life := 10 * time.Minute
+	if shared {
+		life = shareLife
+	}
 	state := secret.Random()
 	_, err = a.db.Exec(r.Context(),
-		`INSERT INTO oauth_states (state, user_id, platform, expires_at) VALUES ($1, $2, $3, now() + interval '10 minutes')`,
-		state, userID, p.Name())
+		`INSERT INTO oauth_states (state, user_id, platform, expires_at, shared) VALUES ($1, $2, $3, now() + make_interval(secs => $4), $5)`,
+		state, userID, p.Name(), life.Seconds(), shared)
 	if err != nil {
 		return err
 	}
-	reply(w, http.StatusOK, map[string]string{"url": p.AuthURL(state, a.redirectURI(p.Name()))})
+	out := map[string]string{"url": p.AuthURL(state, a.redirectURI(p.Name()))}
+	if shared {
+		// the code follows "#", so it never reaches server logs
+		out["link"] = a.cfg.BaseURL + "/connect#" + state
+	}
+	reply(w, http.StatusOK, out)
+	return nil
+}
+
+// sharedLink tells the person who opened a connection link whose account the
+// channel would join, before they allow anything on the platform.
+func (a *App) sharedLink(w http.ResponseWriter, r *http.Request) error {
+	var name, email string
+	err := a.db.QueryRow(r.Context(), `SELECT s.platform, u.email FROM oauth_states s JOIN users u ON u.id = s.user_id
+		WHERE s.state = $1 AND s.shared AND s.expires_at > now()`, r.PathValue("state")).Scan(&name, &email)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return &problem{http.StatusNotFound, "This connection link expired or was already used. Ask for a new one"}
+	}
+	if err != nil {
+		return err
+	}
+	p, err := a.platform(name)
+	if err != nil {
+		return err
+	}
+	reply(w, http.StatusOK, map[string]string{"platform": name, "owner": email, "url": p.AuthURL(r.PathValue("state"), a.redirectURI(name))})
 	return nil
 }
 
@@ -70,46 +106,57 @@ func tokenContext(userID int64, name, account, kind string) string {
 }
 
 // callback is opened by the browser coming back from the platform, so every
-// outcome is a page of the app, never a JSON error.
-func (a *App) callback(w http.ResponseWriter, r *http.Request, userID int64) error {
-	outcome, err := a.finishConnection(r, userID)
+// outcome is a page of the app, never a JSON error. The browser of a shared
+// link may belong to someone else, who gets a page that needs no session.
+func (a *App) callback(w http.ResponseWriter, r *http.Request) {
+	viewer, err := a.sessionUser(r)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) && !errors.Is(err, http.ErrNoCookie) {
+		slog.Warn("could not read the session", "error", safe(err))
+	}
+	outcome, owner, err := a.finishConnection(r, viewer)
 	if err != nil {
 		slog.Warn("could not connect a channel", "platform", r.PathValue("platform"), "error", safe(err))
 		outcome = "error"
 	}
-	http.Redirect(w, r, a.cfg.BaseURL+"/app/channels?connect="+outcome, http.StatusSeeOther)
-	return nil
+	page := "/connect"
+	if viewer != 0 && (owner == viewer || owner == 0) {
+		page = "/app/channels"
+	}
+	http.Redirect(w, r, a.cfg.BaseURL+page+"?connect="+outcome, http.StatusSeeOther)
 }
 
-func (a *App) finishConnection(r *http.Request, userID int64) (string, error) {
+// finishConnection returns the user the channels were added to. viewer is the
+// signed-in user, or 0.
+func (a *App) finishConnection(r *http.Request, viewer int64) (string, int64, error) {
 	p, err := a.platform(r.PathValue("platform"))
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
-	// single use, and only for the user who started the connection
-	tag, err := a.db.Exec(r.Context(),
-		`DELETE FROM oauth_states WHERE state = $1 AND user_id = $2 AND platform = $3 AND expires_at > now()`,
-		r.URL.Query().Get("state"), userID, p.Name())
+	// single use, and unless shared, only for the user who started the connection
+	var userID int64
+	err = a.db.QueryRow(r.Context(),
+		`DELETE FROM oauth_states WHERE state = $1 AND platform = $2 AND expires_at > now() AND (shared OR user_id = $3) RETURNING user_id`,
+		r.URL.Query().Get("state"), p.Name(), viewer).Scan(&userID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", 0, bad("This connection link expired, start again")
+	}
 	if err != nil {
-		return "", err
-	}
-	if tag.RowsAffected() != 1 {
-		return "", bad("This connection link expired, start again")
+		return "", 0, err
 	}
 	code := r.URL.Query().Get("code")
 	if code == "" {
 		if r.URL.Query().Get("error") == "access_denied" {
-			return "canceled", nil
+			return "canceled", userID, nil
 		}
-		return "", errors.New("the platform returned no code: " + r.URL.Query().Get("error"))
+		return "", userID, errors.New("the platform returned no code: " + r.URL.Query().Get("error"))
 	}
 	grants, err := p.Exchange(r.Context(), code, a.redirectURI(p.Name()))
 	if err != nil {
-		return "", err
+		return "", userID, err
 	}
 	tx, err := a.db.Begin(r.Context())
 	if err != nil {
-		return "", err
+		return "", userID, err
 	}
 	defer tx.Rollback(r.Context())
 	for _, grant := range grants {
@@ -125,10 +172,10 @@ func (a *App) finishConnection(r *http.Request, userID int64) (string, error) {
 			a.box.Seal(token.Refresh, tokenContext(userID, p.Name(), account.ID, "refresh")),
 			token.ExpiresAt)
 		if err != nil {
-			return "", err
+			return "", userID, err
 		}
 	}
-	return "ok", tx.Commit(r.Context())
+	return "ok", userID, tx.Commit(r.Context())
 }
 
 const (

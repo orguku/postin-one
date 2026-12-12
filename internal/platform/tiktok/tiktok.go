@@ -50,6 +50,9 @@ func (t *TikTok) AuthURL(state, redirectURI string) string {
 	return authBase + "?" + url.Values{
 		"client_key": {t.Key}, "redirect_uri": {redirectURI}, "state": {state},
 		"response_type": {"code"}, "scope": {scopes},
+		// always show the page, so that people see which account they are
+		// connecting instead of being sent straight back with the last one
+		"disable_auto_auth": {"1"},
 	}.Encode()
 }
 

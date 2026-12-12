@@ -4,7 +4,7 @@ import { LanguageSwitch, useT } from './i18n';
 import { Account } from './pages/account';
 import { Auth } from './pages/auth';
 import { Calendar } from './pages/calendar';
-import { Channels } from './pages/channels';
+import { Channels, Connect } from './pages/channels';
 import { Composer } from './pages/composer';
 import { Forgot, Reset, UnverifiedBanner, Verify } from './pages/email';
 import { Library } from './pages/media';
@@ -35,6 +35,7 @@ export function App() {
   if (path === '/forgot') return <Forgot />;
   if (path === '/reset') return <Reset key={location.hash} />;
   if (path === '/verify') return <Verify key={location.hash} />;
+  if (path === '/connect') return <Connect key={location.hash} />;
   if (path === '/app' || path.startsWith('/app/')) return <SignedIn path={path} address={address} />;
   if (path === '/') return <PublicPage><Landing /></PublicPage>;
   return (

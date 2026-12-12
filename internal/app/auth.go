@@ -32,13 +32,7 @@ func hashToken(token string) []byte {
 
 func (a *App) user(next userHandler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		cookie, err := r.Cookie(sessionCookie)
-		var userID int64
-		if err == nil {
-			err = a.db.QueryRow(r.Context(),
-				`SELECT user_id FROM sessions WHERE token_hash = $1 AND expires_at > now()`,
-				hashToken(cookie.Value)).Scan(&userID)
-		}
+		userID, err := a.sessionUser(r)
 		if errors.Is(err, pgx.ErrNoRows) || errors.Is(err, http.ErrNoCookie) {
 			reply(w, http.StatusUnauthorized, map[string]string{"error": "Sign in first"})
 			return
@@ -50,6 +44,19 @@ func (a *App) user(next userHandler) http.Handler {
 			fail(w, err)
 		}
 	})
+}
+
+// sessionUser returns the signed-in user, or pgx.ErrNoRows or http.ErrNoCookie.
+func (a *App) sessionUser(r *http.Request) (int64, error) {
+	cookie, err := r.Cookie(sessionCookie)
+	if err != nil {
+		return 0, err
+	}
+	var userID int64
+	err = a.db.QueryRow(r.Context(),
+		`SELECT user_id FROM sessions WHERE token_hash = $1 AND expires_at > now()`,
+		hashToken(cookie.Value)).Scan(&userID)
+	return userID, err
 }
 
 func (a *App) cookie(value string, maxAge int) *http.Cookie {

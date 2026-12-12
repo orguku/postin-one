@@ -31,6 +31,7 @@ func TestWebPages(t *testing.T) {
 		{"/app", 200, true, []string{"<title>PostIn.one</title>"}},
 		{"/app/channels?connect=ok", 200, true, nil},
 		{"/verify", 200, true, nil},
+		{"/connect?connect=ok", 200, true, nil},
 		{"/nothing-here", 404, true, []string{`<div id="root">`}},
 		{"/apple", 404, true, nil},
 		{"/brand", 404, true, nil},

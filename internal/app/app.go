@@ -92,7 +92,8 @@ func (a *App) Handler() http.Handler {
 
 	mux.Handle("GET /api/channels", a.user(a.listChannels))
 	mux.Handle("POST /api/channels/connect/{platform}", a.verified(a.connect))
-	mux.Handle("GET /api/oauth/callback/{platform}", a.user(a.callback))
+	mux.HandleFunc("GET /api/oauth/callback/{platform}", a.callback)
+	mux.HandleFunc("GET /api/connect/{state}", a.open(a.sharedLink))
 	mux.Handle("GET /api/channels/{id}/options", a.user(a.options))
 	mux.Handle("DELETE /api/channels/{id}", a.user(a.disconnect))
 

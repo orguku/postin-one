@@ -8,7 +8,7 @@ import { Brand, ErrorText } from '../ui';
 // the code follows "#", so it never reaches server logs
 const linkToken = () => new URLSearchParams(location.hash.slice(1)).get('token') ?? '';
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+export function Card({ title, children }: { title: string; children: ReactNode }) {
   const t = useT();
   return (
     <div className="card">

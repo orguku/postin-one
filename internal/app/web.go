@@ -21,7 +21,7 @@ var publicPages = []struct{ path, title, description string }{
 	{"/terms", "Terms of Service - PostIn.one", "The terms for using PostIn.one to schedule and publish videos."},
 }
 
-var privatePages = []string{"/forgot", "/reset", "/verify", "/app"}
+var privatePages = []string{"/forgot", "/reset", "/verify", "/connect", "/app"}
 
 // titleMark is the line of web/index.html that a public page replaces.
 const titleMark = "<title>PostIn.one</title>"
